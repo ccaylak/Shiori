@@ -676,11 +676,11 @@ struct DetailsView: View {
                     }
                     .navigationTitle(media.isMangaOrAnime == .manga ? "Edit Reading Progress" : "Edit Watch Progress")
                     .navigationBarTitleDisplayMode(.inline)
-                    .presentationDetents([settings.advancedMode ? .fraction(0.8) : .fraction(0.6)])
-                    .presentationBackgroundInteraction(.disabled)
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(.regularMaterial)
                 }
+                .presentationDetents([settings.advancedMode ? .fraction(0.8) : .fraction(0.6)])
+                .presentationBackgroundInteraction(.disabled)
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.regularMaterial)
             }
         }
         .background(Color(.systemGroupedBackground))

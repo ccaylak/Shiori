@@ -799,14 +799,14 @@ struct LibraryView: View {
                     }
                     .navigationTitle(media.node.preferredTitle)
                     .navigationBarTitleDisplayMode(.inline)
-                    .presentationDragIndicator(.visible)
-                    .presentationDetents([settings.advancedMode ? .fraction(0.8) : .medium])
-                    .presentationBackgroundInteraction(.disabled)
-                    .presentationBackground(.regularMaterial)
                     .onAppear {
                         loadingMediaID = nil
                     }
                 }
+                .presentationDragIndicator(.visible)
+                .presentationDetents([settings.advancedMode ? .fraction(0.8) : .medium])
+                .presentationBackgroundInteraction(.disabled)
+                .presentationBackground(.regularMaterial)
             }
             
         }
