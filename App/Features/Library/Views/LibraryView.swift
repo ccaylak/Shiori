@@ -71,12 +71,30 @@ struct LibraryView: View {
         }
     }
 
-    private var displayedLibraryData: [Media] {
-        if shouldReverseResultLocally {
-            return Array(filteredLibraryData.reversed())
-        } else {
-            return filteredLibraryData
+    private var isSortingByTitle: Bool {
+        switch librarySettings.mediaType {
+        case .manga:
+            return librarySettings.mangaSortOrder == .mangaTitle
+
+        case .anime:
+            return librarySettings.animeSortOrder == .animeTitle
         }
+    }
+    
+    private var displayedLibraryData: [Media] {
+        var data = filteredLibraryData
+
+        if isSortingByTitle {
+            data = data.sorted {
+                $0.node.preferredTitle.localizedStandardCompare(
+                    $1.node.preferredTitle
+                ) == .orderedAscending
+            }
+        }
+
+        return shouldReverseResultLocally
+            ? Array(data.reversed())
+            : data
     }
     
     var body: some View {
