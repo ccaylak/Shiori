@@ -39,9 +39,8 @@ struct CharactersView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal)
             }
-            .scrollClipDisabled()
+            .contentMargins(.horizontal, 16, for: .scrollContent)
         }
         .padding(.bottom)
         .isVisible(!characters.isEmpty)

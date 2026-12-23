@@ -51,7 +51,8 @@ struct SeasonView: View {
                                     }
                                 }
                             }
-                            .scrollClipDisabled()
+                            .contentMargins(.horizontal, 20, for: .scrollContent)
+                            .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
                         }
                     }
                 }

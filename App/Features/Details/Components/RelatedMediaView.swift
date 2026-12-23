@@ -78,8 +78,8 @@ struct RelatedMediaView: View {
                         }
                     }
                     .scrollTargetLayout()
-                    .padding(.horizontal)
                 }
+                .contentMargins(.horizontal, 16, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
             }
         }
