@@ -1,6 +1,6 @@
 import Foundation
 
-struct JikanResponse: Decodable {
+struct TenraiResponse: Decodable {
     
     private(set) var data: AnimeManga
     

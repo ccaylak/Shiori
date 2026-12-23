@@ -1,14 +1,14 @@
 import Foundation
 
-struct JikanPagination: Decodable {
+struct TenraiPagination: Decodable {
     
     private(set) var currentPage: Int
     private(set) var lastVisiblePage: Int
     private(set) var hasNextPage: Bool
-    private(set) var items: JikanPaginationData
+    private(set) var items: TenraiPaginationData
 }
 
-struct JikanPaginationData: Decodable {
+struct TenraiPaginationData: Decodable {
     
     private(set) var perPage: Int
     private(set) var count: Int

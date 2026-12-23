@@ -1,6 +1,6 @@
 import Foundation
 
-struct JikanCharacter: Decodable {
+struct TenraiCharacter: Decodable {
     
     private(set) var data: [CharacterData]
 }
@@ -18,7 +18,7 @@ struct MetaData: Decodable {
     
     private(set) var malId: Int
     private(set) var name: String
-    private(set) var images: JikanImages
+    private(set) var images: TenraiImages
 }
 
 struct VoiceActor: Decodable {
@@ -31,7 +31,7 @@ struct Person: Decodable {
     
     private(set) var malId: Int
     private(set) var name: String
-    private(set) var images: JikanImages
+    private(set) var images: TenraiImages
 }
 
 extension Person {

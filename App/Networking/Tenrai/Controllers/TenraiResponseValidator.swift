@@ -1,6 +1,6 @@
 import Foundation
 
-enum JikanResponseValidator {
+enum TenraiResponseValidator {
     
     static func validate(
         data: Data,
@@ -18,7 +18,7 @@ enum JikanResponseValidator {
         
         let jikanError = try? JSONDecoder
             .snakeCaseDecoder
-            .decode(JikanErrorResponse.self, from: data)
+            .decode(TenraiErrorResponse.self, from: data)
         
         Metrics.badStatusCode(
             api: api,
@@ -26,7 +26,7 @@ enum JikanResponseValidator {
             endpoint: endpoint,
         )
         
-        throw JikanAPIError.badStatusCode(
+        throw TenraiAPIError.badStatusCode(
             statusCode: statusCode,
             response: jikanError
         )

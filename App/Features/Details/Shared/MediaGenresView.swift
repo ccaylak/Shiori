@@ -6,9 +6,9 @@ struct MediaGenresView: View {
     let mode: SeriesType
     let navigationTitle: String
     
-    @State var jikanMedia = JikanMedia(data: [], pagination: nil)
+    @State var tenraiMedia = TenraiMedia(data: [], pagination: nil)
     
-    private let jikanGenresController = JikanGenresController()
+    private let tenraiGenresController = TenraiGenresController()
     
     @Environment(ToastManager.self)
     private var toastManager
@@ -22,7 +22,7 @@ struct MediaGenresView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2)) {
-                ForEach(jikanMedia.data, id: \.id) { media in
+                ForEach(tenraiMedia.data, id: \.id) { media in
                     NavigationLink(destination: DetailsView(media: MediaNode(
                         id: media.malId,
                         title: media.titles[0].title,
@@ -46,8 +46,8 @@ struct MediaGenresView: View {
                     .buttonStyle(.plain)
                 }
             }
-            if !jikanMedia.data.isEmpty,
-               let pagination = jikanMedia.pagination,
+            if !tenraiMedia.data.isEmpty,
+               let pagination = tenraiMedia.pagination,
                pagination.hasNextPage,
                pagination.currentPage < pagination.lastVisiblePage {
                 Button {
@@ -57,23 +57,23 @@ struct MediaGenresView: View {
                         page+=1
                         do {
                             if mode == .anime {
-                                let newJikanMedia = try await jikanGenresController.fetchAnimeByGenre(
+                                let newTenraiMedia = try await tenraiGenresController.fetchAnimeByGenre(
                                     id: genreId,
                                     page: page,
-                                    apiService: settings.extendedDataSource
+                                    apiService: .tenrai
                                 )
                                 
-                                jikanMedia.append(newJikanMedia.data)
+                                tenraiMedia.append(newTenraiMedia.data)
                                 
                                 
                             } else {
-                                let newJikanMedia = try await jikanGenresController.fetchMangaByGenre(
+                                let newTenraiMedia = try await tenraiGenresController.fetchMangaByGenre(
                                     id: genreId,
                                     page: page,
-                                    apiService: settings.extendedDataSource
+                                    apiService: .tenrai
                                 )
                                 
-                                jikanMedia.append(newJikanMedia.data)
+                                tenraiMedia.append(newTenraiMedia.data)
                             }
                         }
                         
@@ -104,9 +104,9 @@ struct MediaGenresView: View {
                 toastManager.isLoading = true
                 defer { toastManager.isLoading = false }
                 if mode == .manga {
-                    jikanMedia = try await jikanGenresController.fetchMangaByGenre(id: genreId, page: page, apiService: settings.extendedDataSource)
+                    tenraiMedia = try await tenraiGenresController.fetchMangaByGenre(id: genreId, page: page, apiService: .tenrai)
                 } else {
-                    jikanMedia = try await jikanGenresController.fetchAnimeByGenre(id: genreId, page: page, apiService: settings.extendedDataSource)
+                    tenraiMedia = try await tenraiGenresController.fetchAnimeByGenre(id: genreId, page: page, apiService: .tenrai)
                 }
             }
         }

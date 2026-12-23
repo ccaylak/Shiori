@@ -2,7 +2,7 @@ import SwiftUI
 
 struct StudiosView: View {
     
-    private let jikanStudioController = JikanStudioController()
+    private let tenraiStudioController = TenraiStudioController()
     
     @Environment(ResultSettings.self)
     private var resultSettings
@@ -10,7 +10,7 @@ struct StudiosView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    @State var jikanStudio = JikanStudio(data: [], pagination: nil)
+    @State var tenraiStudio = TenraiStudio(data: [], pagination: nil)
     @State var searchText: String = ""
     @State private var isSearchPresented = false
     
@@ -23,7 +23,7 @@ struct StudiosView: View {
         
         NavigationStack {
             List {
-                ForEach(jikanStudio.data, id: \.malId) { studio in
+                ForEach(tenraiStudio.data, id: \.malId) { studio in
                     NavigationLink(destination: StudioDetailsView(malId: studio.malId, initialStudio: studio)) {
                         HStack {
                             AsyncImageView(imageUrl: studio.images.jpgImage.baseImage)
@@ -51,8 +51,8 @@ struct StudiosView: View {
                     }
                 }
                 
-                if !jikanStudio.data.isEmpty,
-                   let pagination = jikanStudio.pagination,
+                if !tenraiStudio.data.isEmpty,
+                   let pagination = tenraiStudio.pagination,
                    pagination.hasNextPage,
                    pagination.currentPage < pagination.lastVisiblePage
                 {
@@ -62,15 +62,15 @@ struct StudiosView: View {
                             isLoading = true
                             studioPage+=1
                             do {
-                                let newJikanStudioResponse = try await jikanStudioController.fetchAnimeStudios(
+                                let newTenraiStudioResponse = try await tenraiStudioController.fetchAnimeStudios(
                                     searchTerm: searchText,
                                     order: resultSettings.animeStudioOption.rawValue,
                                     sort: resultSettings.animeStudioSort.rawValue,
                                     page: studioPage,
-                                    apiService: settings.extendedDataSource
+                                    apiService: .tenrai
                                 )
                                 
-                                jikanStudio.append(newJikanStudioResponse.data)
+                                tenraiStudio.append(newTenraiStudioResponse.data)
                             }
                             
                             isLoading = false
@@ -138,26 +138,26 @@ struct StudiosView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             
-            guard jikanStudio.data.isEmpty else { return }
+            guard tenraiStudio.data.isEmpty else { return }
             
             Task {
-                jikanStudio = try await jikanStudioController.fetchAnimeStudios(
+                tenraiStudio = try await tenraiStudioController.fetchAnimeStudios(
                     searchTerm: searchText,
                     order: resultSettings.animeStudioOption.rawValue,
                     sort: resultSettings.animeStudioSort.rawValue,
                     page: studioPage,
-                    apiService: settings.extendedDataSource
+                    apiService: .tenrai
                 )
             }
         }
         .onSubmit(of: .search) {
             Task {
-                jikanStudio = try await jikanStudioController.fetchAnimeStudios(
+                tenraiStudio = try await tenraiStudioController.fetchAnimeStudios(
                     searchTerm: searchText,
                     order: resultSettings.animeStudioOption.rawValue,
                     sort: resultSettings.animeStudioSort.rawValue,
                     page: studioPage,
-                    apiService: settings.extendedDataSource
+                    apiService: .tenrai
                 )
             }
         }
@@ -167,34 +167,34 @@ struct StudiosView: View {
             studioPage = 1
 
             Task {
-                jikanStudio = try await jikanStudioController.fetchAnimeStudios(
+                tenraiStudio = try await tenraiStudioController.fetchAnimeStudios(
                     searchTerm: "",
                     order: resultSettings.animeStudioOption.rawValue,
                     sort: resultSettings.animeStudioSort.rawValue,
                     page: studioPage,
-                    apiService: settings.extendedDataSource
+                    apiService: .tenrai
                 )
             }
         }
         .onChange(of: resultSettings.animeStudioOption) {
             Task {
-                jikanStudio = try await jikanStudioController.fetchAnimeStudios(
+                tenraiStudio = try await tenraiStudioController.fetchAnimeStudios(
                     searchTerm: searchText,
                     order: resultSettings.animeStudioOption.rawValue,
                     sort: resultSettings.animeStudioSort.rawValue,
                     page: studioPage,
-                    apiService: settings.extendedDataSource
+                    apiService: .tenrai
                 )
             }
         }
         .onChange(of: resultSettings.animeStudioSort) {
             Task {
-                jikanStudio = try await jikanStudioController.fetchAnimeStudios(
+                tenraiStudio = try await tenraiStudioController.fetchAnimeStudios(
                     searchTerm: searchText,
                     order: resultSettings.animeStudioOption.rawValue,
                     sort: resultSettings.animeStudioSort.rawValue,
                     page: studioPage,
-                    apiService: settings.extendedDataSource
+                    apiService: .tenrai
                 )
             }
         }

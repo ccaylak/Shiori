@@ -9,7 +9,6 @@ struct LoginView: View {
     
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     
-    private var jikanProfileController = JikanProfileController()
     private var userController = UserController()
     private var malService: MALService = .shared
     private let authService = MALAuthService.shared
@@ -20,11 +19,6 @@ struct LoginView: View {
     @State private var codeChallenge: String = ""
     
     @State private var user: User?
-    
-    @State private var animeStats: JikanResponse.AnimeManga.AnimeStatistics?
-    @State private var mangaStats: JikanResponse.AnimeManga.MangaStatistics?
-    @State private var jikanFavorites: JikanFavorites = JikanFavorites(data: FavoriteData(anime: [], manga: [], characters: []))
-    @State private var jikanFriends: JikanFriends = JikanFriends(data: [])
     
     @State private var isAuthenticating: Bool = false
     
@@ -38,19 +32,6 @@ struct LoginView: View {
     
     @Environment(\.modelContext)
     private var modelContext
-    
-    private var friends: [JikanFriendsData] {
-        jikanFriends.data
-    }
-
-    private func clearJikanProfileData() {
-        jikanFavorites = JikanFavorites(
-            data: FavoriteData(anime: [], manga: [], characters: [])
-        )
-        jikanFriends = JikanFriends(data: [])
-        animeStats = nil
-        mangaStats = nil
-    }
     
     private func clearAnimeSchedule() throws {
         let schedules = try modelContext.fetch(
@@ -76,92 +57,9 @@ struct LoginView: View {
             let fetchedUser = try await userController.fetchUserProfile()
             user = fetchedUser
 
-            guard settings.isExtendedDataEnabled,
-                  settings.extendedDataSource == .jikan else {
-                clearJikanProfileData()
-                return
-            }
-
-            let username = fetchedUser.name
-
-            async let favorites = jikanProfileController.fetchProfileFavorites(username: username, apiService: settings.extendedDataSource)
-            async let friends = jikanProfileController.fetchFriends(username: username, apiService: settings.extendedDataSource)
-            async let statistics = jikanProfileController.fetchProfileStatistics(username: username, apiService: settings.extendedDataSource)
-
-            jikanFavorites = try await favorites
-            jikanFriends = try await friends
-
-            let response = try await statistics
-            animeStats = response.data.anime
-            mangaStats = response.data.manga
         } catch {
             print("Failed to load profile data:", error)
-            clearJikanProfileData()
         }
-    }
-
-    private var favoriteMangas: [FavoriteEntry] { jikanFavorites.data.manga }
-    private var favoriteAnimes: [FavoriteEntry] { jikanFavorites.data.anime }
-    private var favoriteCharacters: [FavoriteEntry] { jikanFavorites.data.characters }
-
-    private var animeStatisticsValues: [Statistics] {
-        [
-            Statistics(
-                title: ProgressStatus.Anime.completed.displayName,
-                icon: AnyView(ProgressStatus.Anime.completed.libraryIcon),
-                value: animeStats?.completed ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Anime.watching.displayName,
-                icon: AnyView(ProgressStatus.Anime.watching.libraryIcon),
-                value: animeStats?.watching ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Anime.onHold.displayName,
-                icon: AnyView(ProgressStatus.Anime.onHold.libraryIcon),
-                value: animeStats?.onHold ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Anime.dropped.displayName,
-                icon: AnyView(ProgressStatus.Anime.dropped.libraryIcon),
-                value: animeStats?.dropped ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Anime.planToWatch.displayName,
-                icon: AnyView(ProgressStatus.Anime.planToWatch.libraryIcon),
-                value: animeStats?.planToWatch ?? 0
-            )
-        ]
-    }
-
-    private var mangaStatisticsValues: [Statistics] {
-        [
-            Statistics(
-                title: ProgressStatus.Manga.completed.displayName,
-                icon: AnyView(ProgressStatus.Manga.completed.libraryIcon),
-                value: mangaStats?.completed ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Manga.reading.displayName,
-                icon: AnyView(ProgressStatus.Manga.reading.libraryIcon),
-                value: mangaStats?.reading ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Manga.onHold.displayName,
-                icon: AnyView(ProgressStatus.Manga.onHold.libraryIcon),
-                value: mangaStats?.onHold ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Manga.dropped.displayName,
-                icon: AnyView(ProgressStatus.Manga.dropped.libraryIcon),
-                value: mangaStats?.dropped ?? 0
-            ),
-            Statistics(
-                title: ProgressStatus.Manga.planToRead.displayName,
-                icon: AnyView(ProgressStatus.Manga.planToRead.libraryIcon),
-                value: mangaStats?.planToRead ?? 0
-            )
-        ]
     }
     
     private var birthdateText: String {
@@ -254,161 +152,6 @@ struct LoginView: View {
                                 .foregroundStyle(.secondary)
                             }
                         }
-                        
-                        Section(header: Label("Friends", systemImage: "person.3")) {
-                            ScrollView(.horizontal) {
-                                HStack(spacing: 10) {
-                                    ForEach(friends, id: \.user.username) { friend in
-                                        VStack {
-                                            AsyncImageView(imageUrl: friend.user.images.jpgImage.baseImage)
-                                                .frame(width: 60, height: 60)
-                                                .cornerRadius(12)
-                                                .strokedBorder()
-                                            
-                                            Text(friend.user.username)
-                                                .font(.caption2)
-                                                .frame(maxWidth: 60, alignment: .center)
-                                                .lineLimit(1)
-                                                .truncationMode(.tail)
-                                        }
-                                    }
-                                }
-                                .scrollTargetLayout()
-                            }
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollIndicators(.hidden)
-                            .scrollClipDisabled()
-                        }
-                        .isVisible(!friends.isEmpty)
-                        
-                        if settings.isExtendedDataEnabled && settings.extendedDataSource == .jikan  {
-                            UserStatistics(
-                                title: String(localized: "Anime Statistics"),
-                                icon: "tv",
-                                statisticsValues: animeStatisticsValues
-                            )
-                            
-                            UserStatistics(
-                                title: String(localized: "Manga Statistics"),
-                                icon: "character.book.closed.ja",
-                                statisticsValues: mangaStatisticsValues
-                            )
-                        }
-                        
-                        Section(header: Label("Favorite Manga", systemImage: "heart")) {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 10) {
-                                    ForEach(favoriteMangas, id: \.malId) { manga in
-                                        NavigationLink {
-                                            DetailsView(
-                                                media: MediaNode(
-                                                    id: manga.malId,
-                                                    title: manga.title ?? "",
-                                                    mainPicture: Picture(
-                                                        large: manga.images.jpgImage.largeImage,
-                                                        medium: manga.images.jpgImage.baseImage
-                                                    ),
-                                                    mediaType: "manga"
-                                                )
-                                            )
-                                        } label: {
-                                            VStack {
-                                                AsyncImageView(imageUrl: manga.images.jpgImage.baseImage)
-                                                    .frame(
-                                                        width: CoverSize.medium.size.width,
-                                                        height: CoverSize.medium.size.height
-                                                    )
-                                                    .cornerRadius(12)
-                                                    .strokedBorder()
-
-                                                Text(manga.title ?? "–")
-                                                    .font(.caption)
-                                                    .frame(
-                                                        maxWidth: CoverSize.medium.size.width,
-                                                        alignment: .leading
-                                                    )
-                                                    .lineLimit(1)
-                                                    .truncationMode(.tail)
-                                            }
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                                .scrollTargetLayout()
-                            }
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollClipDisabled()
-                        }
-                        .isVisible(!favoriteMangas.isEmpty)
-                        
-                        Section(header: Label("Favorite Anime", systemImage: "heart")) {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 10) {
-                                    ForEach(favoriteAnimes, id: \.malId) { anime in
-                                        NavigationLink(destination: DetailsView(media: MediaNode(
-                                            id: anime.malId,
-                                            title: anime.title ?? "-",
-                                            mainPicture: Picture(large: anime.images.jpgImage.largeImage, medium: anime.images.jpgImage.baseImage),
-                                            mediaType: "tv"
-                                        ))) {
-                                            VStack {
-                                                AsyncImageView(imageUrl: anime.images.jpgImage.baseImage)
-                                                    .frame(width: CoverSize.medium.size.width, height: CoverSize.medium.size.height)
-                                                    .cornerRadius(12)
-                                                    .strokedBorder()
-                                                
-                                                Text(anime.title ?? "–")
-                                                    .font(.caption)
-                                                    .frame(maxWidth: CoverSize.medium.size.width, alignment: .leading)
-                                                    .lineLimit(1)
-                                                    .truncationMode(.tail)
-                                            }
-                                        }.buttonStyle(.plain)
-                                    }
-                                }
-                                .scrollTargetLayout()
-                            }
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollClipDisabled()
-                        }
-                        .isVisible(!favoriteAnimes.isEmpty)
-                    
-                        Section(header: Label("Favorite Characters", systemImage: "person.3.sequence")) {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 10) {
-                                    ForEach(jikanFavorites.data.characters, id: \.malId) { character in
-                                        /*
-                                        NavigationLink(
-                                            destination: CharacterDetailsView(
-                                                metaData: MetaData(
-                                                    malId: character.malId,
-                                                    name: character.formattedName,
-                                                    images: JikanImages(large: character.images.jpgImage.baseImage)
-                                                ),
-                                                role: ""
-                                            )
-                                        ) {*/
-                                            VStack {
-                                                AsyncImageView(imageUrl: character.images.jpgImage.baseImage)
-                                                    .frame(width: CoverSize.medium.size.width, height: CoverSize.medium.size.height)
-                                                    .cornerRadius(12)
-                                                    .strokedBorder()
-                                                
-                                                Text(character.preferredName(format: settings.nameFormat))
-                                                    .font(.caption)
-                                                    .frame(maxWidth: CoverSize.medium.size.width, alignment: .leading)
-                                                    .lineLimit(1)
-                                                    .truncationMode(.tail)
-                                            }
-                                        }.buttonStyle(.plain)
-                                    }
-                            //}.scrollTargetLayout()
-                            }
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollClipDisabled()
-                        }
-                        .isVisible(!favoriteCharacters.isEmpty)
-                        
                     }
                     .onAppear {
                         Task {
@@ -550,39 +293,6 @@ struct LoginView: View {
         let title: String
         let icon: AnyView
         let value: Int
-    }
-    
-    struct UserStatistics: View {
-        let title: String
-        let icon: String
-        let statisticsValues: [Statistics]
-        
-        var body: some View {
-            Section(header: Label(title, systemImage: icon)) {
-                ForEach(statisticsValues, id: \.title) { stat in
-                    StatisticsRow(title: stat.title, icon: stat.icon, value: stat.value)
-                }
-            }
-        }
-        
-        struct StatisticsRow: View {
-            let title: String
-            let icon: AnyView
-            let value: Int
-            
-            var body: some View {
-                LabeledContent {
-                    Text(value, format: .number)
-                } label: {
-                    Label {
-                        Text(title)
-                    } icon: {
-                        icon
-                    }
-                }
-            }
-        }
-        
     }
 }
 

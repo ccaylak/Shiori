@@ -27,9 +27,6 @@ final class AppSettings {
             static let includeFirstEpisodeInDuration = true
             static let advancedMode = false
 
-            static let isExtendedDataEnabled = true
-            static let extendedDataSource: APIService = .tenrai
-
             static let airingNotificationsEnabled = false
             static let airingNotificationTiming: AiringNotificationTiming = .airing
             static let airingNotificationTimeFormat: AiringTimeFormat = .twentyFourHour
@@ -116,24 +113,6 @@ final class AppSettings {
         }
     }
 
-    var isExtendedDataEnabled: Bool {
-        didSet {
-            save(
-                isExtendedDataEnabled,
-                for: .isExtendedDataEnabled
-            )
-        }
-    }
-
-    var extendedDataSource: APIService {
-        didSet {
-            save(
-                extendedDataSource.rawValue,
-                for: .extendedDataSource
-            )
-        }
-    }
-
     var airingNotificationsEnabled: Bool {
         didSet {
             save(
@@ -213,16 +192,6 @@ final class AppSettings {
             default: DefaultValue.advancedMode
         )
 
-        isExtendedDataEnabled = defaults.boolValue(
-            forKey: SettingsKey.isExtendedDataEnabled.rawValue,
-            default: DefaultValue.isExtendedDataEnabled
-        )
-
-        extendedDataSource = defaults.enumValue(
-            forKey: SettingsKey.extendedDataSource.rawValue,
-            default: DefaultValue.extendedDataSource
-        )
-
         airingNotificationsEnabled = defaults.boolValue(
             forKey: SettingsKey.airingNotificationsEnabled.rawValue,
             default: DefaultValue.airingNotificationsEnabled
@@ -260,12 +229,6 @@ final class AppSettings {
             DefaultValue.includeFirstEpisodeInDuration
 
         advancedMode = DefaultValue.advancedMode
-
-        isExtendedDataEnabled =
-            DefaultValue.isExtendedDataEnabled
-
-        extendedDataSource =
-            DefaultValue.extendedDataSource
 
         airingNotificationsEnabled =
             DefaultValue.airingNotificationsEnabled
@@ -415,24 +378,6 @@ final class AppSettings {
 
             advancedMode = value
 
-        case .isExtendedDataEnabled:
-            guard let value = cloudSync.bool(
-                for: key
-            ) else {
-                return
-            }
-
-            isExtendedDataEnabled = value
-
-        case .extendedDataSource:
-            guard let value: APIService = cloudEnumValue(
-                for: key
-            ) else {
-                return
-            }
-
-            extendedDataSource = value
-
         case .airingNotificationsEnabled:
             guard let value = cloudSync.bool(
                 for: key
@@ -517,18 +462,6 @@ final class AppSettings {
         case .advancedMode:
             cloudSync.set(
                 advancedMode,
-                for: key
-            )
-
-        case .isExtendedDataEnabled:
-            cloudSync.set(
-                isExtendedDataEnabled,
-                for: key
-            )
-
-        case .extendedDataSource:
-            cloudSync.set(
-                extendedDataSource.rawValue,
                 for: key
             )
 

@@ -19,4 +19,8 @@ struct Config {
     static var telemetryDeck: String {
         return secrets()["TELEMETRY_DECK"] as! String
     }
+    
+    static var tenraiKey: String {
+        return secrets()["TENRAI_KEY"] as! String
+    }
 }

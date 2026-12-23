@@ -525,16 +525,6 @@
         }
       }
     },
-    "Additional data for anime, manga, characters and people." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zusätzliche Daten zu Anime, Manga, Charakteren und Personen."
-          }
-        }
-      }
-    },
     "Adds additional fields for tracking" : {
       "localizations" : {
         "de" : {
@@ -750,16 +740,6 @@
         }
       }
     },
-    "Anime Statistics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anime-Statistiken"
-          }
-        }
-      }
-    },
     "Anime Studios" : {
       "localizations" : {
         "de" : {
@@ -797,16 +777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anthropomorph"
-          }
-        }
-      }
-    },
-    "API" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "API"
           }
         }
       }
@@ -1658,16 +1628,6 @@
         }
       }
     },
-    "Extended Data" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erweiterte Daten"
-          }
-        }
-      }
-    },
     "Fall" : {
       "localizations" : {
         "de" : {
@@ -1685,36 +1645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fantasy"
-          }
-        }
-      }
-    },
-    "Favorite Anime" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieblingsanime"
-          }
-        }
-      }
-    },
-    "Favorite Characters" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieblingscharaktere"
-          }
-        }
-      }
-    },
-    "Favorite Manga" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieblingsmanga"
           }
         }
       }
@@ -1807,16 +1737,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Franzözisch"
-          }
-        }
-      }
-    },
-    "Friends" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freunde"
           }
         }
       }
@@ -2478,16 +2398,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manga-Fortschrittsformat"
-          }
-        }
-      }
-    },
-    "Manga Statistics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manga-Statistiken"
           }
         }
       }

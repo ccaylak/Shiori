@@ -4,17 +4,28 @@ import TelemetryDeck
 @MainActor class APIRequest {
     
     private static let tokenHandler: TokenHandler = .shared
-    private static let apiKey = Config.malKey
+    private static let malKey = Config.malKey
+    private static let tenraiKey = Config.tenraiKey
     
-    static func buildRequest(url: URL, httpMethod: HTTPMethod) -> URLRequest {
+    static func buildRequest(
+        url: URL,
+        httpMethod: HTTPMethod,
+        apiService: APIService
+    ) -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = httpMethod.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        if let accessToken = tokenHandler.accessToken, !accessToken.isEmpty {
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        } else {
-            request.setValue(apiKey, forHTTPHeaderField: "X-MAL-CLIENT-ID")
+        if apiService == .mal {
+            if let accessToken = tokenHandler.accessToken, !accessToken.isEmpty {
+                request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+            } else {
+                request.setValue(malKey, forHTTPHeaderField: "X-MAL-CLIENT-ID")
+            }
+        }
+        
+        if apiService == .tenrai {
+            request.setValue(Config.tenraiKey, forHTTPHeaderField: "X-Server-Key")
         }
         
         return request

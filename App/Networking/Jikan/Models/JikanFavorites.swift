@@ -18,7 +18,7 @@ struct FavoriteEntry: Decodable {
     private(set) var title: String?
     private(set) var name: String?
     private(set) var type: String?
-    private(set) var images: JikanImages
+    private(set) var images: TenraiImages
 }
 
 extension FavoriteEntry {

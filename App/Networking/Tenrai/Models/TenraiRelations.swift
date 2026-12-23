@@ -1,6 +1,6 @@
 import Foundation
 
-struct JikanRelations: Decodable {
+struct TenraiRelations: Decodable {
     
     private(set) var data: [Relation]
 }

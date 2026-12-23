@@ -1,32 +1,32 @@
 import Foundation
 
-struct JikanStudio: Decodable {
+struct TenraiStudio: Decodable {
     
-    private(set) var data: [JikanStudioData]
-    private(set) var pagination: JikanPagination?
+    private(set) var data: [TenraiStudioData]
+    private(set) var pagination: TenraiPagination?
     
-    mutating func append(_ newData: [JikanStudioData]) {
+    mutating func append(_ newData: [TenraiStudioData]) {
         data.append(contentsOf: newData)
     }
 }
 
-struct JikanAnimeStudioResponse: Decodable {
+struct TenraiAnimeStudioResponse: Decodable {
     
-    private(set) var data: JikanStudioData
+    private(set) var data: TenraiStudioData
 }
 
-struct JikanStudioData: Decodable {
+struct TenraiStudioData: Decodable {
     
     private(set) var malId: Int
     private(set) var favorites: Int
-    private(set) var titles: [JikanTitle]
-    private(set) var images: JikanImages
+    private(set) var titles: [TenraiTitle]
+    private(set) var images: TenraiImages
     private(set) var count: Int
     private(set) var established: String?
     private(set) var about: String?
 }
 
-extension JikanStudioData {
+extension TenraiStudioData {
     var aboutText: String {
         about ?? "No studio description available"
     }

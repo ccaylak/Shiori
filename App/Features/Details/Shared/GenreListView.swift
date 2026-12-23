@@ -3,9 +3,9 @@ import SwiftUI
 struct GenreListView: View {
     let mode: SeriesType
     
-    private let jikanGenresController = JikanGenresController()
+    private let tenraiGenresController = TenraiGenresController()
     
-    @State private var jikanGenresResponse = JikanGenre(data: [])
+    @State private var tenraiGenresResponse = TenraiGenre(data: [])
     
     @Environment(ToastManager.self)
     private var toastManager
@@ -13,8 +13,8 @@ struct GenreListView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    private var groupedGenres: [(title: String, items: [JikanGenreData])] {
-        let grouped = Dictionary(grouping: jikanGenresResponse.data) { genre in
+    private var groupedGenres: [(title: String, items: [TenraiGenreData])] {
+        let grouped = Dictionary(grouping: tenraiGenresResponse.data) { genre in
             MediaCategory(name: genre.name).sectionTitle
         }
         
@@ -63,9 +63,9 @@ struct GenreListView: View {
             
             do {
                 if mode == .manga {
-                    jikanGenresResponse = try await jikanGenresController.fetchMangaGenres(apiService: settings.extendedDataSource)
+                    tenraiGenresResponse = try await tenraiGenresController.fetchMangaGenres(apiService: .tenrai)
                 } else {
-                    jikanGenresResponse = try await jikanGenresController.fetchAnimeGenres(apiService: settings.extendedDataSource)
+                    tenraiGenresResponse = try await tenraiGenresController.fetchAnimeGenres(apiService: .tenrai)
                 }
             } catch {
                 print(error)

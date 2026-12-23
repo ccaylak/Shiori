@@ -1,15 +1,15 @@
 import Foundation
 
-struct JikanPerson: Decodable {
+struct TenraiPerson: Decodable {
     
-    private(set) var data: JikanPersonData
+    private(set) var data: TenraiPersonData
 }
 
-struct JikanPersonData: Decodable {
+struct TenraiPersonData: Decodable {
     
     private(set) var malId: Int
     private(set) var websiteUrl: String?
-    private(set) var images: JikanImages
+    private(set) var images: TenraiImages
     private(set) var name: String
     private(set) var givenName: String?
     private(set) var familyName: String?

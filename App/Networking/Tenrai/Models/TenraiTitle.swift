@@ -1,6 +1,6 @@
 import Foundation
 
-struct JikanTitle: Decodable {
+struct TenraiTitle: Decodable {
     
     private(set) var type: String
     private(set) var title: String

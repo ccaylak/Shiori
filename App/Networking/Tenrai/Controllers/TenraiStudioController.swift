@@ -1,27 +1,27 @@
 import Foundation
 
 @MainActor
-final class JikanStudioController {
-    func fetchAnimeStudioById(id: Int, apiService: APIService) async throws -> JikanAnimeStudioResponse {
-        let url = JikanEndpoints.Studio.details(id: id, apiService: apiService)
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+final class TenraiStudioController {
+    func fetchAnimeStudioById(id: Int, apiService: APIService) async throws -> TenraiAnimeStudioResponse {
+        let url = TenraiEndpoints.Studio.details(id: id, apiService: apiService)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "studio.details"
         )
         
         return try JSONDecoder
             .snakeCaseDecoder
-            .decode(JikanAnimeStudioResponse.self, from: data)
+            .decode(TenraiAnimeStudioResponse.self, from: data)
     }
     
-    func fetchAnimeStudios(searchTerm: String, order: String, sort: String, page: Int, apiService: APIService) async throws -> JikanStudio {
+    func fetchAnimeStudios(searchTerm: String, order: String, sort: String, page: Int, apiService: APIService) async throws -> TenraiStudio {
         guard var components = URLComponents(
-            url: JikanEndpoints.Studio.all(apiService: apiService),
+            url: TenraiEndpoints.Studio.all(apiService: apiService),
             resolvingAgainstBaseURL: false
         ) else {
             throw URLError(.badURL)
@@ -49,23 +49,23 @@ final class JikanStudioController {
             throw URLError(.badURL)
         }
         
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "anime.studios"
         )
         
         return try JSONDecoder.snakeCaseDecoder
-            .decode(JikanStudio.self, from: data)
+            .decode(TenraiStudio.self, from: data)
     }
     
-    func fetchAnimesByAnimeStudio(id: Int, page: Int, apiService: APIService) async throws -> JikanMedia {
+    func fetchAnimesByAnimeStudio(id: Int, page: Int, apiService: APIService) async throws -> TenraiMedia {
         guard var components = URLComponents(
-            url: JikanEndpoints.Studio.anime(apiService: apiService),
+            url: TenraiEndpoints.Studio.anime(apiService: apiService),
             resolvingAgainstBaseURL: false
         ) else {
             throw URLError(.badURL)
@@ -80,17 +80,17 @@ final class JikanStudioController {
             throw URLError(.badURL)
         }
         
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "studio.animes"
         )
         
         return try JSONDecoder.snakeCaseDecoder
-            .decode(JikanMedia.self, from: data)
+            .decode(TenraiMedia.self, from: data)
     }
 }

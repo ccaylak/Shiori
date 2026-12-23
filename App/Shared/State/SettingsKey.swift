@@ -11,9 +11,6 @@ enum SettingsKey: String, CaseIterable, Sendable {
     case includeFirstEpisodeInDuration
     case advancedMode
 
-    case isExtendedDataEnabled
-    case extendedDataSource
-
     case airingNotificationsEnabled = "airingNotifications.enabled"
     case airingNotificationTiming = "airingNotifications.timing"
     case airingNotificationTimeFormat = "airingNotifications.timeFormat"

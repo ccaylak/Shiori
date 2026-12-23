@@ -1,6 +1,6 @@
 import Foundation
 
-struct JikanCharacterFull: Decodable {
+struct TenraiCharacterFull: Decodable {
     
     private(set) var data: CharacterDetails
 }
@@ -8,7 +8,7 @@ struct JikanCharacterFull: Decodable {
 struct CharacterDetails: Decodable {
     
     private(set) var malId: Int
-    private(set) var images: JikanImages
+    private(set) var images: TenraiImages
     private(set) var name: String
     private(set) var nameKanji: String?
     private(set) var nicknames: [String]

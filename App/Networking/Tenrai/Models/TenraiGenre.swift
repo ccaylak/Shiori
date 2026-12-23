@@ -1,11 +1,11 @@
 import Foundation
 
-struct JikanGenre: Decodable {
+struct TenraiGenre: Decodable {
     
-    private(set) var data: [JikanGenreData]
+    private(set) var data: [TenraiGenreData]
 }
 
-struct JikanGenreData: Decodable {
+struct TenraiGenreData: Decodable {
     
     private(set) var malId: Int
     private(set) var name: String

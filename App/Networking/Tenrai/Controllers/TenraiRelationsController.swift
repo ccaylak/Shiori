@@ -1,22 +1,22 @@
 import Foundation
 
 @MainActor 
-final class JikanRelationsController {
+final class TenraiRelationsController {
     func fetchAnimeRelations(id: Int, apiService: APIService) async throws -> [RelationEntry] {
-        let url = JikanEndpoints.Relations.anime(id: id, apiService: apiService)
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let url = TenraiEndpoints.Relations.anime(id: id, apiService: apiService)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "anime.relations"
         )
         
         let animeRelations = try JSONDecoder
             .snakeCaseDecoder
-            .decode(JikanRelations.self, from: data)
+            .decode(TenraiRelations.self, from: data)
         
         return animeRelations.data
                     .filter { $0.relation == "Adaptation" }
@@ -24,20 +24,20 @@ final class JikanRelationsController {
     }
     
     func fetchMangaRelations(id: Int, apiService: APIService) async throws -> [RelationEntry] {
-        let url = JikanEndpoints.Relations.manga(id: id, apiService: apiService)
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let url = TenraiEndpoints.Relations.manga(id: id, apiService: apiService)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "manga.relations"
         )
         
         let mangaRelations = try JSONDecoder
             .snakeCaseDecoder
-            .decode(JikanRelations.self, from: data)
+            .decode(TenraiRelations.self, from: data)
         
         return mangaRelations.data
                     .filter { $0.relation == "Adaptation" }

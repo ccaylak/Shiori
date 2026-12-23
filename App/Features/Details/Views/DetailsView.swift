@@ -6,8 +6,8 @@ struct DetailsView: View {
     @State var isDescriptionExpanded = false
     @State private var isSheetPresented = false
     
-    @State private var jikanCharacters: JikanCharacter = JikanCharacter(data: [])
-    @State private var jikanRelations: [RelationEntry] = []
+    @State private var tenraiCharacters: TenraiCharacter = TenraiCharacter(data: [])
+    @State private var tenraiRelations: [RelationEntry] = []
     
     @State private var userProgress = MyListStatus()
     
@@ -32,8 +32,8 @@ struct DetailsView: View {
     
     let animeController = AnimeController()
     let mangaController = MangaController()
-    let jikanCharacterController = JikanCharacterController()
-    let jikanRelationsController = JikanRelationsController()
+    let tenraiCharacterController = TenraiCharacterController()
+    let tenraiRelationsController = TenraiRelationsController()
     
     var body: some View {
         NavigationStack {
@@ -178,7 +178,7 @@ struct DetailsView: View {
                         .padding(.horizontal)
                         .backgroundStyle(Color(.secondarySystemGroupedBackground))
                     }
-                    Sections(media: media, jikanCharacters: jikanCharacters, jikanRelations: jikanRelations)
+                    Sections(media: media, tenraiCharacters: tenraiCharacters, tenraiRelations: tenraiRelations)
                 }
             }
             .noScrollEdgeEffect()
@@ -693,20 +693,16 @@ struct DetailsView: View {
                 do {
                     if media.isMangaOrAnime == .anime {
                         media = try await animeController.fetchDetails(id: media.id)
-                        
-                        if settings.isExtendedDataEnabled {
-                            jikanCharacters = try await jikanCharacterController.fetchAnimeCharacter(id: media.id, apiService: settings.extendedDataSource)
-                            jikanRelations = try await jikanRelationsController.fetchAnimeRelations(id: media.id, apiService: settings.extendedDataSource)
-                        }
+                            
+                        tenraiCharacters = try await tenraiCharacterController.fetchAnimeCharacter(id: media.id, apiService: .tenrai)
+                        tenraiRelations = try await tenraiRelationsController.fetchAnimeRelations(id: media.id, apiService: .tenrai)
                     }
                     
                     if media.isMangaOrAnime == .manga {
                         media = try await mangaController.fetchDetails(id: media.id)
                         
-                        if settings.isExtendedDataEnabled {
-                            jikanCharacters = try await jikanCharacterController.fetchMangaCharacter(id: media.id, apiService: settings.extendedDataSource)
-                            jikanRelations = try await jikanRelationsController.fetchMangaRelations(id: media.id, apiService: settings.extendedDataSource)
-                        }
+                        tenraiCharacters = try await tenraiCharacterController.fetchMangaCharacter(id: media.id, apiService: .tenrai)
+                        tenraiRelations = try await tenraiRelationsController.fetchMangaRelations(id: media.id, apiService: .tenrai)
                     }
                     userProgress = media.getMyListStatus
                 } catch {
@@ -719,8 +715,8 @@ struct DetailsView: View {
 
 private struct Sections: View {
     let media: MediaNode
-    let jikanCharacters: JikanCharacter
-    let jikanRelations: [RelationEntry]
+    let tenraiCharacters: TenraiCharacter
+    let tenraiRelations: [RelationEntry]
     
     var body: some View {
         GeneralOverviewView(
@@ -745,11 +741,11 @@ private struct Sections: View {
             popularity: media.popularity ?? 0,
             users: media.listUserCount
         )
-        OriginView(relations: jikanRelations)
+        OriginView(relations: tenraiRelations)
         RelatedMediaView(media: media, seriesType: media.isMangaOrAnime)
         RecommendationsView(recommendations: media.recommendationsList)
         CharactersView(
-            characters: jikanCharacters.data,
+            characters: tenraiCharacters.data,
             seriesType: media.isMangaOrAnime
         )
     }

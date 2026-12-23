@@ -92,35 +92,6 @@ struct SettingsView: View {
                             Image(systemName: "globe")
                         }
                     }
-                    
-                    Toggle(isOn: $settings.isExtendedDataEnabled) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Extended Data")
-                                
-                                Text("Additional data for anime, manga, characters and people.")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "curlybraces")
-                        }
-                    }
-                    .toggleStyle(.switch)
-                    
-                    if settings.isExtendedDataEnabled {
-                        Picker(
-                            "API",
-                            systemImage: "chevron.left.forwardslash.chevron.right",
-                            selection: $settings.extendedDataSource
-                        ) {
-                            ForEach([APIService.jikan, .tenrai], id: \.self) { entry in
-                                Text(entry.displayName)
-                                    .tag(entry)
-                            }
-                        }
-                        .pickerStyle(.automatic)
-                    }
                 }
                 
                 if tokenHandler.isAuthenticated {
