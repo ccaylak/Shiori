@@ -135,57 +135,58 @@ struct LibraryMediaView: View {
 //                                .tint(Color.secondary)
 //                        }
 //                    }
-                    
+                            
                 case .manga(_):
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Label {
-                                Text(
-                                    verbatim: progress.secondaryTotalValue > 0
-                                        ? "\(progress.secondaryCurrentValue)/\(progress.secondaryTotalValue)"
-                                        : "\(progress.secondaryCurrentValue)"
-                                )
-                            } icon: {
-                                Image(systemName: "character.book.closed.fill.ja")
+                    Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 3) {
+                        if settings.mangaFormat == .both || settings.mangaFormat == .volume {
+                            GridRow {
+                                Label {
+                                    Text(verbatim: progress.secondaryTotalValue > 0 ? "\(progress.secondaryCurrentValue)/\(progress.secondaryTotalValue)" : "\(progress.secondaryCurrentValue)"
+                                    )
+                                    .monospacedDigit()
+                                } icon: {
+                                    Image(systemName: "character.book.closed.fill.ja")
+                                }
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fontWeight(.semibold)
+
+                                let total = max(progress.secondaryTotalValue, 1)
+                                let completed = min(progress.secondaryCurrentValue, total)
+
+                                Gauge(value: Double(completed), in: 0...Double(total)) {}
+                                    .gaugeStyle(.accessoryLinearCapacity)
+                                    .tint(progress.secondaryTotalValue > 0 ? .accentColor : .secondary)
+                                    .frame(maxWidth: 160)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
                             }
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fontWeight(.semibold)
-                            Spacer()
-                            
-                            let total = max(progress.secondaryTotalValue, 1)
-                            let completed = min(progress.secondaryCurrentValue, total)
-                            Gauge(value: Double(completed), in: 0...Double(total)) {}
-                                .gaugeStyle(.accessoryLinearCapacity)
-                                .tint(progress.secondaryTotalValue > 0 ? .accentColor : .secondary)
-                                .frame(maxWidth: 160)
                         }
-                        .isVisible(settings.mangaFormat == .both || settings.mangaFormat == .volume)
-                        
-                        HStack {
-                            Label {
-                                Text(
-                                    verbatim: progress.totalValue > 0
-                                        ? "\(progress.currentValue)/\(progress.totalValue)"
-                                        : "\(progress.currentValue)"
-                                )
-                            } icon: {
-                                Image(systemName: "book.pages.fill")
+
+                        if settings.mangaFormat == .both || settings.mangaFormat == .chapter {
+                            GridRow {
+                                Label {
+                                    Text(verbatim: progress.totalValue > 0 ?
+                                         "\(progress.currentValue)/\(progress.totalValue)" :
+                                        "\(progress.currentValue)"
+                                    )
+                                    .monospacedDigit()
+                                } icon: {
+                                    Image(systemName: "book.pages.fill")
+                                }
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fontWeight(.semibold)
+
+                                let total = max(progress.totalValue, 1)
+                                let completed = min(progress.currentValue, total)
+
+                                Gauge(value: Double(completed), in: 0...Double(total)) {}
+                                    .gaugeStyle(.accessoryLinearCapacity)
+                                    .tint(progress.totalValue > 0 ? .accentColor : .secondary)
+                                    .frame(maxWidth: 160)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
                             }
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fontWeight(.semibold)
-                            
-                            Spacer()
-                            
-                            let total = max(progress.totalValue, 1)
-                            let completed = min(progress.currentValue, total)
-                            Gauge(value: Double(completed), in: 0...Double(total)) {}
-                                .gaugeStyle(.accessoryLinearCapacity)
-                                .tint(progress.totalValue > 0 ? .accentColor : .secondary)
-                                .frame(maxWidth: 160)
                         }
-                        .isVisible(settings.mangaFormat == .both || settings.mangaFormat == .chapter)
                     }
                 }
             }
