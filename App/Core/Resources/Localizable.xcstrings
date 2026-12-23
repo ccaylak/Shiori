@@ -1979,6 +1979,16 @@
         }
       }
     },
+    "Group by Status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Status gruppieren"
+          }
+        }
+      }
+    },
     "Harem" : {
       "comment" : "Theme",
       "localizations" : {

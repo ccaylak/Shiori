@@ -49,6 +49,9 @@ struct LibraryView: View {
     @AppStorage("isNoticationSetupDismissed")
     private var isNoticationSetupDismissed: Bool = false
     
+    @AppStorage("library.groupByStatus")
+    private var groupByStatus = false
+    
     @State private var showNotificationSetupSheet: Bool = false
     
     private var filteredLibraryData: [Media] {
@@ -97,6 +100,16 @@ struct LibraryView: View {
             : data
     }
     
+    private var isAllFilterSelected: Bool {
+        switch librarySettings.mediaType {
+        case .manga:
+            return librarySettings.mangaProgressStatus == .all
+
+        case .anime:
+            return librarySettings.animeProgressStatus == .all
+        }
+    }
+    
     var body: some View {
         @Bindable
         var librarySettings = librarySettings
@@ -104,189 +117,10 @@ struct LibraryView: View {
         NavigationStack {
             List {
                 if tokenHandler.isAuthenticated {
-                    ForEach(displayedLibraryData) { media in
-                        Button(action: {
-                            selectedMedia = media
-                            loadingMediaID = media.node.id
-                        }) {
-                            LibraryMediaView(
-                                malId: media.node.id,
-                                title: media.node.preferredTitle,
-                                image: media.node.mainPicture.largeUrl,
-                                release: media.node.isMangaOrAnime == .anime ? media.node.getStartSeason.seasonLabel : media.node.yearLabel,
-                                type: media.node.specificMediaType,
-                                score: media.node.getMyListStatus.score,
-                                progress: LibraryMediaProgress(
-                                    current: media.node.isMangaOrAnime == .anime ? media.node.getMyListStatus.watchedEpisodes : media.node.getMyListStatus.readChapters,
-                                    total: media.node.isMangaOrAnime == .anime ? media.node.episodes : media.node.chapters,
-                                    secondaryCurrent: media.node.getMyListStatus.readVolumes,
-                                    secondaryTotal: media.node.volumes
-                                ),
-                                episodeDurationInMinutes: media.node.averageEpisodeDurationInMinutes,
-                                completed: media.node.getMyListStatus.progressStatus == "completed" ? true : false
-                            ).overlay(
-                                Group {
-                                    if loadingMediaID == media.node.id {
-                                        ProgressView()
-                                            .progressViewStyle(CircularProgressViewStyle())
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    }
-                                }
-                            )
-                        }
-                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                            Button {
-                                Task {
-                                    try await mangaController.completeEntry(id: media.node.id)
-                                    
-                                    toastManager.showUpdatedToast = true
-                                    library = try await mangaController.fetchLibrary(
-                                        showNsfwContent: settings.showNsfwContent,
-                                        progressStatus: librarySettings.mangaProgressStatus,
-                                        sortOrder: librarySettings.mangaSortOrder
-                                    )
-                                }
-                            } label : {
-                                Label("Completed", systemImage: "checkmark")
-                            }
-                            .tint(.green)
-                            .isVisible(media.node.isMangaOrAnime == .manga && media.node.getEntryStatus != ProgressStatus.manga(.completed))
-                            
-                            Button {
-                                Task {
-                                    try await animeController.completeEntry(id: media.node.id)
-                                    
-                                    toastManager.showUpdatedToast = true
-                                    library = try await animeController.fetchLibrary(
-                                        showNsfwContent: settings.showNsfwContent,
-                                        progressStatus: librarySettings.animeProgressStatus,
-                                        sortOrder: librarySettings.animeSortOrder
-                                    )
-                                }
-                            } label: {
-                                Label("Completed", systemImage: "checkmark")
-                                    .bold()
-                            }
-                            .tint(.green)
-                            .isVisible(media.node.isMangaOrAnime == .anime && media.node.getEntryStatus != ProgressStatus.anime(.completed))
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            let currentChapter = media.node.getMyListStatus.readChapters
-                            let totalChapters = media.node.chapters
-                            
-                            let currentVolume = media.node.getMyListStatus.readVolumes
-                            let totalVolumes = media.node.volumes
-                            
-                            Button {
-                                Task {
-                                    let updatedChapterValue = {
-                                        if totalChapters > 0 {
-                                            return min(currentChapter + 1, totalChapters)
-                                        } else {
-                                            return currentChapter + 1
-                                        }
-                                    }()
-                                    
-                                    if updatedChapterValue > currentChapter {
-                                        try await mangaController.increaseChapters(id: media.node.id, chapter: updatedChapterValue)
-                                        
-                                        toastManager.showUpdatedToast = true
-                                        library = try await mangaController.fetchLibrary(
-                                            showNsfwContent: settings.showNsfwContent,
-                                            progressStatus: librarySettings.mangaProgressStatus,
-                                            sortOrder: librarySettings.mangaSortOrder
-                                        )
-                                    }
-                                }
-                            } label: {
-                                Label("Chapter +1", systemImage: "book.pages")
-                            }
-                            .tint(.orange)
-                            .isVisible(
-                                media.node.isMangaOrAnime == .manga &&
-                                (
-                                    totalChapters == 0 ||
-                                    (currentChapter != totalChapters && settings.mangaFormat == .chapter) ||
-                                    settings.mangaFormat == .both
-                                )
-                            )
-                                
-                            Button {
-                                Task {
-                                    let current = media.node.getMyListStatus.readVolumes
-                                    let total = media.node.volumes
-                                    
-                                    let updatedVolumeValue = {
-                                        if total > 0 {
-                                            return min(current + 1, total)
-                                        } else {
-                                            return current + 1
-                                        }
-                                    }()
-                                    
-                                    if updatedVolumeValue > current {
-                                        try await mangaController.increaseVolumes(id: media.node.id, volume: updatedVolumeValue)
-                                        
-                                        toastManager.showUpdatedToast = true
-                                        library = try await mangaController.fetchLibrary(
-                                            showNsfwContent: settings.showNsfwContent,
-                                            progressStatus: librarySettings.mangaProgressStatus,
-                                            sortOrder: librarySettings.mangaSortOrder
-                                        )
-                                    }
-                                }
-                                
-                            } label: {
-                                Label("Volume +1", systemImage: "character.book.closed.ja")
-                            }
-                            .tint(.yellow)
-                            .isVisible(
-                                media.node.isMangaOrAnime == .manga &&
-                                (
-                                    totalVolumes == 0 ||
-                                    (currentVolume != totalVolumes && settings.mangaFormat == .volume) ||
-                                    settings.mangaFormat == .both
-                                )
-                            )
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            let currentEpisode = media.node.getMyListStatus.watchedEpisodes
-                            let totalEpisodes = media.node.episodes
-                            
-                            Button {
-                                Task {
-                                    let updatedEpisodeValue = {
-                                        if totalEpisodes > 0 {
-                                            return min(currentEpisode + 1, totalEpisodes)
-                                        } else {
-                                            return currentEpisode + 1
-                                        }
-                                    }()
-                                    
-                                    if updatedEpisodeValue > currentEpisode {
-                                        try await animeController.increaseEpisodes(id: media.node.id, episode: updatedEpisodeValue)
-                                        
-                                        toastManager.showUpdatedToast = true
-                                        library = try await animeController.fetchLibrary(
-                                            showNsfwContent: settings.showNsfwContent,
-                                            progressStatus: librarySettings.animeProgressStatus,
-                                            sortOrder: librarySettings.animeSortOrder
-                                        )
-                                    }
-                                }
-                            } label: {
-                                Label("Episode +1", systemImage: "tv")
-                            }
-                            .tint(.yellow)
-                            .isVisible(
-                                media.node.isMangaOrAnime == .anime &&
-                                (
-                                    totalEpisodes == 0 ||
-                                    currentEpisode != totalEpisodes
-                                )
-                            )
-                        }
-                        
+                    if isAllFilterSelected && groupByStatus {
+                        groupedLibraryRows
+                    } else {
+                        libraryRows(for: displayedLibraryData)
                     }
                     if displayedLibraryData.isEmpty && !toastManager.isLoading {
                         if searchTerm != "" {
@@ -390,6 +224,14 @@ struct LibraryView: View {
                             }
                         }
                         .isVisible(librarySettings.mediaType == .manga)
+                        
+                        Divider()
+
+                        Toggle(isOn: $groupByStatus) {
+                            Label("Group by Status", systemImage: "rectangle.3.group")
+                        }
+                        .disabled(!isAllFilterSelected)
+                        
                     } label: {
                         Image(systemName: librarySettings.mediaType == .anime ? librarySettings.animeSortOrder.icon : librarySettings.mangaSortOrder.icon)
                             .fontWeight(.regular)
@@ -1075,6 +917,255 @@ struct LibraryView: View {
                 if libraryEntry.finishDateValue != "" {
                     showFinishDate = true
                     finishDate = Date.from(libraryEntry.finishDateValue)
+                }
+            }
+        }
+    }
+    
+    private func libraryRows(for entries: [Media]) -> some View {
+        ForEach(entries) { media in
+            Button(action: {
+                selectedMedia = media
+                loadingMediaID = media.node.id
+            }) {
+                LibraryMediaView(
+                    malId: media.node.id,
+                    title: media.node.preferredTitle,
+                    image: media.node.mainPicture.largeUrl,
+                    release: media.node.isMangaOrAnime == .anime ? media.node.getStartSeason.seasonLabel : media.node.yearLabel,
+                    type: media.node.specificMediaType,
+                    score: media.node.getMyListStatus.score,
+                    progress: LibraryMediaProgress(
+                        current: media.node.isMangaOrAnime == .anime ? media.node.getMyListStatus.watchedEpisodes : media.node.getMyListStatus.readChapters,
+                        total: media.node.isMangaOrAnime == .anime ? media.node.episodes : media.node.chapters,
+                        secondaryCurrent: media.node.getMyListStatus.readVolumes,
+                        secondaryTotal: media.node.volumes
+                    ),
+                    episodeDurationInMinutes: media.node.averageEpisodeDurationInMinutes,
+                    completed: media.node.getMyListStatus.progressStatus == "completed" ? true : false
+                ).overlay(
+                    Group {
+                        if loadingMediaID == media.node.id {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle())
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                    }
+                )
+            }
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                Button {
+                    Task {
+                        try await mangaController.completeEntry(id: media.node.id)
+                        
+                        toastManager.showUpdatedToast = true
+                        library = try await mangaController.fetchLibrary(
+                            showNsfwContent: settings.showNsfwContent,
+                            progressStatus: librarySettings.mangaProgressStatus,
+                            sortOrder: librarySettings.mangaSortOrder
+                        )
+                    }
+                } label : {
+                    Label("Completed", systemImage: "checkmark")
+                }
+                .tint(.green)
+                .isVisible(media.node.isMangaOrAnime == .manga && media.node.getEntryStatus != ProgressStatus.manga(.completed))
+                
+                Button {
+                    Task {
+                        try await animeController.completeEntry(id: media.node.id)
+                        
+                        toastManager.showUpdatedToast = true
+                        library = try await animeController.fetchLibrary(
+                            showNsfwContent: settings.showNsfwContent,
+                            progressStatus: librarySettings.animeProgressStatus,
+                            sortOrder: librarySettings.animeSortOrder
+                        )
+                    }
+                } label: {
+                    Label("Completed", systemImage: "checkmark")
+                        .bold()
+                }
+                .tint(.green)
+                .isVisible(media.node.isMangaOrAnime == .anime && media.node.getEntryStatus != ProgressStatus.anime(.completed))
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                let currentChapter = media.node.getMyListStatus.readChapters
+                let totalChapters = media.node.chapters
+                
+                let currentVolume = media.node.getMyListStatus.readVolumes
+                let totalVolumes = media.node.volumes
+                
+                Button {
+                    Task {
+                        let updatedChapterValue = {
+                            if totalChapters > 0 {
+                                return min(currentChapter + 1, totalChapters)
+                            } else {
+                                return currentChapter + 1
+                            }
+                        }()
+                        
+                        if updatedChapterValue > currentChapter {
+                            try await mangaController.increaseChapters(id: media.node.id, chapter: updatedChapterValue)
+                            
+                            toastManager.showUpdatedToast = true
+                            library = try await mangaController.fetchLibrary(
+                                showNsfwContent: settings.showNsfwContent,
+                                progressStatus: librarySettings.mangaProgressStatus,
+                                sortOrder: librarySettings.mangaSortOrder
+                            )
+                        }
+                    }
+                } label: {
+                    Label("Chapter +1", systemImage: "book.pages")
+                }
+                .tint(.orange)
+                .isVisible(
+                    media.node.isMangaOrAnime == .manga &&
+                    (
+                        totalChapters == 0 ||
+                        (currentChapter != totalChapters && settings.mangaFormat == .chapter) ||
+                        settings.mangaFormat == .both
+                    )
+                )
+                    
+                Button {
+                    Task {
+                        let current = media.node.getMyListStatus.readVolumes
+                        let total = media.node.volumes
+                        
+                        let updatedVolumeValue = {
+                            if total > 0 {
+                                return min(current + 1, total)
+                            } else {
+                                return current + 1
+                            }
+                        }()
+                        
+                        if updatedVolumeValue > current {
+                            try await mangaController.increaseVolumes(id: media.node.id, volume: updatedVolumeValue)
+                            
+                            toastManager.showUpdatedToast = true
+                            library = try await mangaController.fetchLibrary(
+                                showNsfwContent: settings.showNsfwContent,
+                                progressStatus: librarySettings.mangaProgressStatus,
+                                sortOrder: librarySettings.mangaSortOrder
+                            )
+                        }
+                    }
+                    
+                } label: {
+                    Label("Volume +1", systemImage: "character.book.closed.ja")
+                }
+                .tint(.yellow)
+                .isVisible(
+                    media.node.isMangaOrAnime == .manga &&
+                    (
+                        totalVolumes == 0 ||
+                        (currentVolume != totalVolumes && settings.mangaFormat == .volume) ||
+                        settings.mangaFormat == .both
+                    )
+                )
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                let currentEpisode = media.node.getMyListStatus.watchedEpisodes
+                let totalEpisodes = media.node.episodes
+                
+                Button {
+                    Task {
+                        let updatedEpisodeValue = {
+                            if totalEpisodes > 0 {
+                                return min(currentEpisode + 1, totalEpisodes)
+                            } else {
+                                return currentEpisode + 1
+                            }
+                        }()
+                        
+                        if updatedEpisodeValue > currentEpisode {
+                            try await animeController.increaseEpisodes(id: media.node.id, episode: updatedEpisodeValue)
+                            
+                            toastManager.showUpdatedToast = true
+                            library = try await animeController.fetchLibrary(
+                                showNsfwContent: settings.showNsfwContent,
+                                progressStatus: librarySettings.animeProgressStatus,
+                                sortOrder: librarySettings.animeSortOrder
+                            )
+                        }
+                    }
+                } label: {
+                    Label("Episode +1", systemImage: "tv")
+                }
+                .tint(.yellow)
+                .isVisible(
+                    media.node.isMangaOrAnime == .anime &&
+                    (
+                        totalEpisodes == 0 ||
+                        currentEpisode != totalEpisodes
+                    )
+                )
+            }
+            
+        }
+    }
+    
+    @ViewBuilder
+    private var groupedLibraryRows: some View {
+        let data = displayedLibraryData
+
+        switch librarySettings.mediaType {
+        case .manga:
+            ForEach(
+                [
+                    ProgressStatus.Manga.reading,
+                    .completed,
+                    .onHold,
+                    .dropped,
+                    .planToRead
+                ],
+                id: \.self
+            ) { status in
+                let entries = data.filter {
+                    $0.node.getEntryStatus == .manga(status)
+                }
+
+                if !entries.isEmpty {
+                    Section {
+                        libraryRows(for: entries)
+                    } header: {
+                        HStack {
+                            Text(status.displayName)
+
+                            Spacer()
+
+                            Text(entries.count, format: .number)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+
+        case .anime:
+            ForEach(
+                [
+                    ProgressStatus.Anime.watching,
+                    .completed,
+                    .onHold,
+                    .dropped,
+                    .planToWatch
+                ],
+                id: \.self
+            ) { status in
+                let entries = data.filter {
+                    $0.node.getEntryStatus == .anime(status)
+                }
+
+                if !entries.isEmpty {
+                    Section {
+                        libraryRows(for: entries)
+                    } header: {
+                        Text(status.displayName)
+                    }
                 }
             }
         }
