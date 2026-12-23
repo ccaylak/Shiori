@@ -5,8 +5,8 @@ struct NameSelectionView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    @State private var jikanCharacters: JikanCharacter = JikanCharacter(data: [])
-    let jikanCharacterController = JikanCharacterController()
+    @State private var tenraiCharacters: TenraiCharacter = TenraiCharacter(data: [])
+    let tenraiCharacterController = TenraiCharacterController()
     
     var body: some View {
         @Bindable
@@ -16,7 +16,7 @@ struct NameSelectionView: View {
             Section("Preview") {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 10) {
-                        ForEach(jikanCharacters.data, id: \.id) { character in
+                        ForEach(tenraiCharacters.data, id: \.id) { character in
                             VStack {
                                 AsyncImageView(imageUrl: character.character.images.jpgImage.baseImage)
                                     .frame(width: CoverSize.medium.size.width, height: CoverSize.medium.size.height)
@@ -50,7 +50,7 @@ struct NameSelectionView: View {
         .toolbarTitleDisplayMode(.inline)
         .onAppear {
             Task {
-                jikanCharacters = try await jikanCharacterController.fetchAnimeCharacter(id: 877, apiService: settings.extendedDataSource)
+                tenraiCharacters = try await tenraiCharacterController.fetchAnimeCharacter(id: 877, apiService: .tenrai)
             }
         }
     }

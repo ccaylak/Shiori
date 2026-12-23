@@ -7,7 +7,7 @@ struct VoiceActorDetailsView: View {
     let image: String
     let name: String
     
-    @State private var details: JikanPerson? = nil
+    @State private var details: TenraiPerson? = nil
     @State private var isDescriptionExpanded = false
     
     @Environment(ToastManager.self)
@@ -16,7 +16,7 @@ struct VoiceActorDetailsView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    let jikanPersonFullController = JikanPersonController()
+    let tenraiPersonFullController = TenraiPersonController()
     
     var body: some View {
         ScrollView {
@@ -108,7 +108,7 @@ struct VoiceActorDetailsView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: 10) {
                             ForEach(details?.data.voices ?? [] , id: \.anime.malId) { voiceactor in
-                                NavigationLink(destination: CharacterDetailsView(characterData: MetaData(malId: voiceactor.anime.malId, name: voiceactor.anime.title ?? "", images: JikanImages()), role: voiceactor.role)) {
+                                NavigationLink(destination: CharacterDetailsView(characterData: MetaData(malId: voiceactor.anime.malId, name: voiceactor.anime.title ?? "", images: TenraiImages()), role: voiceactor.role)) {
                                     VStack {
                                         AsyncImageView(imageUrl: voiceactor.anime.images.jpgImage.baseImage)
                                             .frame(width: CoverSize.medium.size.width, height: CoverSize.medium.size.height)
@@ -150,7 +150,7 @@ struct VoiceActorDetailsView: View {
                 defer { toastManager.isLoading = false }
                 
                 do {
-                    details = try await jikanPersonFullController.fetchPersonFull(id: id, apiService: settings.extendedDataSource)
+                    details = try await tenraiPersonFullController.fetchPersonFull(id: id, apiService: .tenrai)
                 } catch {
                     print("Failed to load voice actor details:", error)
                 }

@@ -1,20 +1,20 @@
 import Foundation
 
-struct JikanMedia: Decodable {
+struct TenraiMedia: Decodable {
     
-    private(set) var data: [JikanMediaData]
-    private(set) var pagination: JikanPagination?
+    private(set) var data: [TenraiMediaData]
+    private(set) var pagination: TenraiPagination?
     
-    mutating func append(_ newData: [JikanMediaData]) {
+    mutating func append(_ newData: [TenraiMediaData]) {
         data.append(contentsOf: newData)
     }
 }
 
-struct JikanMediaData: Decodable, Identifiable {
+struct TenraiMediaData: Decodable, Identifiable {
     
     private(set) var malId: Int
-    private(set) var titles: [JikanTitle]
-    private(set) var images: JikanImages
+    private(set) var titles: [TenraiTitle]
+    private(set) var images: TenraiImages
     private(set) var type: String?
     private(set) var status: String?
     private(set) var score: Double?
@@ -22,7 +22,7 @@ struct JikanMediaData: Decodable, Identifiable {
     var id: Int {malId}
 }
 
-extension JikanMediaData {
+extension TenraiMediaData {
     var preferredTitle: String {
         let value = UserDefaults.standard.string(forKey: "titleLanguage") ?? TitleLanguage.romanji.rawValue
 

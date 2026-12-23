@@ -4,7 +4,7 @@ struct CharacterDetailsView: View {
     
     let characterData: MetaData
     let role: String
-    @State private var details: JikanCharacterFull? = nil
+    @State private var details: TenraiCharacterFull? = nil
     @State private var isDescriptionExpanded = false
     
     @Environment(ToastManager.self)
@@ -13,7 +13,7 @@ struct CharacterDetailsView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    let jikanCharacterController = JikanCharacterController()
+    let tenraiCharacterController = TenraiCharacterController()
     
     var body: some View {
         ScrollView {
@@ -213,7 +213,7 @@ struct CharacterDetailsView: View {
                 defer { toastManager.isLoading = false }
                 
                 do {
-                    details = try await jikanCharacterController.fetchCharacterDetails(id: characterData.malId, apiService: settings.extendedDataSource)
+                    details = try await tenraiCharacterController.fetchCharacterDetails(id: characterData.malId, apiService: .tenrai)
                 } catch {
                     print("Failed to load character details:", error)
                 }

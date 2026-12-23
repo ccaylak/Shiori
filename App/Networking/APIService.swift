@@ -1,7 +1,6 @@
 enum APIService: String, CaseIterable {
     case mal
     case anilist
-    case jikan
     case tenrai
 
     var displayName: String {
@@ -10,8 +9,6 @@ enum APIService: String, CaseIterable {
             "MyAnimeList"
         case .anilist:
             "AniList"
-        case .jikan:
-            "Jikan"
         case .tenrai:
             "Tenrai"
         }
@@ -21,7 +18,6 @@ enum APIService: String, CaseIterable {
         switch self {
             case .mal: "https://myanimelist.net"
             case .anilist: "https://anilist.co"
-            case .jikan: "https://jikan.moe"
             case .tenrai: "https://tenrai.org"
         }
     }
@@ -30,7 +26,6 @@ enum APIService: String, CaseIterable {
         switch self {
             case .mal: "https://api.myanimelist.net/v2"
             case .anilist: "https://graphql.anilist.co/api"
-            case .jikan: "https://api.jikan.moe/v4"
             case .tenrai: "https://api.tenrai.org/v1"
         }
     }

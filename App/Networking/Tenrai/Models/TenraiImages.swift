@@ -1,14 +1,14 @@
 import Foundation
 
-struct JikanImages: Decodable {
+struct TenraiImages: Decodable {
     
-    private(set) var jpg: JikanImageData?
-    private(set) var webp: JikanImageData?
+    private(set) var jpg: TenraiImageData?
+    private(set) var webp: TenraiImageData?
     
     init() {}
 }
 
-struct JikanImageData: Decodable {
+struct TenraiImageData: Decodable {
     
     private(set) var imageUrl: String?
     private(set) var smallImageUrl: String?
@@ -17,17 +17,17 @@ struct JikanImageData: Decodable {
     init() {}
 }
 
-extension JikanImages {
-    var jpgImage: JikanImageData {
-        jpg ?? JikanImageData()
+extension TenraiImages {
+    var jpgImage: TenraiImageData {
+        jpg ?? TenraiImageData()
     }
     
-    var webpImage: JikanImageData {
-        webp ?? JikanImageData()
+    var webpImage: TenraiImageData {
+        webp ?? TenraiImageData()
     }
 }
 
-extension JikanImageData {
+extension TenraiImageData {
     var baseImage: String {
         imageUrl ?? "https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.istockphoto.com%2Fillustrations%2Fpage-not-found-icon&ved=0CBYQjRxqFwoTCPD8lsjCpZMDFQAAAAAdAAAAABAk&opi=89978449"
     }

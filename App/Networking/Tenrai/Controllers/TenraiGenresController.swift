@@ -1,27 +1,27 @@
 import Foundation
 
 @MainActor
-final class JikanGenresController {
+final class TenraiGenresController {
     
-    func fetchAnimeGenres(apiService: APIService) async throws -> JikanGenre {
-        let url = JikanEndpoints.Genres.anime(apiService: apiService)
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+    func fetchAnimeGenres(apiService: APIService) async throws -> TenraiGenre {
+        let url = TenraiEndpoints.Genres.anime(apiService: apiService)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "anime.genres"
         )
         
         return try JSONDecoder.snakeCaseDecoder
-            .decode(JikanGenre.self, from: data)
+            .decode(TenraiGenre.self, from: data)
     }
     
-    func fetchAnimeByGenre(id: Int, page: Int, apiService: APIService) async throws -> JikanMedia {
+    func fetchAnimeByGenre(id: Int, page: Int, apiService: APIService) async throws -> TenraiMedia {
         guard var components = URLComponents(
-            url: JikanEndpoints.Studio.anime(apiService: apiService),
+            url: TenraiEndpoints.Studio.anime(apiService: apiService),
             resolvingAgainstBaseURL: false
         ) else {
             throw URLError(.badURL)
@@ -36,46 +36,40 @@ final class JikanGenresController {
             throw URLError(.badURL)
         }
         
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "anime.details.genre"
         )
         
         return try JSONDecoder.snakeCaseDecoder
-            .decode(JikanMedia.self, from: data)
+            .decode(TenraiMedia.self, from: data)
     }
     
-    func fetchMangaGenres(apiService: APIService) async throws -> JikanGenre {
-        let url = JikanEndpoints.Genres.manga(apiService: apiService)
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+    func fetchMangaGenres(apiService: APIService) async throws -> TenraiGenre {
+        let url = TenraiEndpoints.Genres.manga(apiService: apiService)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "manga.genres"
         )
         
-        let decoded = try JSONDecoder
+        return try JSONDecoder
             .snakeCaseDecoder
-            .decode(JikanGenre.self, from: data)
-        
-        // 👉 Doppelte Genres anhand von malId entfernen (letzter gewinnt) Bug melden
-        let uniqueGenres = Dictionary(grouping: decoded.data, by: \.malId)
-            .compactMap { $0.value.last }
-        
-        return JikanGenre(data: uniqueGenres)
+            .decode(TenraiGenre.self, from: data)
     }
     
-    func fetchMangaByGenre(id: Int, page: Int, apiService: APIService) async throws -> JikanMedia {
+    func fetchMangaByGenre(id: Int, page: Int, apiService: APIService) async throws -> TenraiMedia {
         guard var components = URLComponents(
-            url: JikanEndpoints.Manga.search(apiService: apiService),
+            url: TenraiEndpoints.Manga.search(apiService: apiService),
             resolvingAgainstBaseURL: false
         ) else {
             throw URLError(.badURL)
@@ -90,17 +84,17 @@ final class JikanGenresController {
             throw URLError(.badURL)
         }
         
-        let request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        let request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: apiService)
         
         let (data, response) = try await URLSession.shared.data(for: request)
-        try JikanResponseValidator.validate(
+        try TenraiResponseValidator.validate(
                 data: data,
                 response: response,
-                api: .jikan,
+                api: .tenrai,
                 endpoint: "manga.details.genre"
         )
 
         return try JSONDecoder.snakeCaseDecoder
-            .decode(JikanMedia.self, from: data)
+            .decode(TenraiMedia.self, from: data)
     }
 }

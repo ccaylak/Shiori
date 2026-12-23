@@ -30,7 +30,7 @@ final class AnimeController {
         let formBody = parameters.map { "\($0.key)=\($0.value)" }
             .joined(separator: "&")
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .put)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
         request.httpBody = formBody.data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         
@@ -38,7 +38,7 @@ final class AnimeController {
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .put)
+            request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
             request.httpBody = formBody.data(using: .utf8)
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             
@@ -71,13 +71,13 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
         
         var (data, response) = try await URLSession.shared.data(for: request)
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .get)
+            request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
             
             (data, response) = try await URLSession.shared.data(for: request)
         }
@@ -109,12 +109,12 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
         var (data, response) = try await URLSession.shared.data(for: request)
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .get)
+            request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
             
             (data, response) = try await URLSession.shared.data(for: request)
         }
@@ -147,7 +147,7 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .put)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
         request.httpBody = bodyData.data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         
@@ -155,7 +155,7 @@ final class AnimeController {
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .put)
+            request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
             request.httpBody = bodyData.data(using: .utf8)
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             
@@ -181,7 +181,7 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .put)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
         request.httpBody = bodyData.data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         
@@ -189,7 +189,7 @@ final class AnimeController {
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .put)
+            request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
             request.httpBody = bodyData.data(using: .utf8)
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             
@@ -215,7 +215,7 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .put)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
         request.httpBody = bodyData.data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         
@@ -223,7 +223,7 @@ final class AnimeController {
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .put)
+            request = APIRequest.buildRequest(url: url, httpMethod: .put, apiService: .mal)
             request.httpBody = bodyData.data(using: .utf8)
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
             
@@ -276,12 +276,12 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .get)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
         var (data, response) = try await URLSession.shared.data(for: request)
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .get)
+            request = APIRequest.buildRequest(url: url, httpMethod: .get, apiService: .mal)
             
             (data, response) = try await URLSession.shared.data(for: request)
         }
@@ -305,12 +305,12 @@ final class AnimeController {
             throw URLError(.badURL)
         }
         
-        var request = APIRequest.buildRequest(url: url, httpMethod: .delete)
+        var request = APIRequest.buildRequest(url: url, httpMethod: .delete, apiService: .mal)
         var (_, response) = try await URLSession.shared.data(for: request)
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
             try await malService.refreshToken()
-            request = APIRequest.buildRequest(url: url, httpMethod: .delete)
+            request = APIRequest.buildRequest(url: url, httpMethod: .delete, apiService: .mal)
             
             (_, response) = try await URLSession.shared.data(for: request)
         }

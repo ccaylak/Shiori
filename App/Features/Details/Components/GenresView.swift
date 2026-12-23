@@ -10,7 +10,7 @@ struct GenresView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            NavigationLink(destination: GenresListView(genres: genres, mode: mode, isExtendedDataEnabled: settings.isExtendedDataEnabled)) {
+            NavigationLink(destination: GenresListView(genres: genres, mode: mode)) {
                 LabelWithChevron("Genres")
             }
             .buttonStyle(.plain)
@@ -38,7 +38,6 @@ private struct GenresListView: View {
     
     let genres: [MediaGenre]
     let mode: SeriesType
-    let isExtendedDataEnabled: Bool
     
     private var groupedGenres: [(title: String, items: [MediaGenre])] {
         let grouped = Dictionary(grouping: genres) { genre in
@@ -66,19 +65,16 @@ private struct GenresListView: View {
                     ForEach(group.items, id: \.self) { genre in
                         let mediaCategory = MediaCategory(name: genre.name)
                         
-                        if isExtendedDataEnabled {
-                            NavigationLink(
-                                destination: MediaGenresView(
-                                    genreId: genre.id,
-                                    mode: mode,
-                                    navigationTitle: mediaCategory.displayName
-                                )
-                            ) {
-                                Text(mediaCategory.displayName)
-                            }
-                        } else {
+                        NavigationLink(
+                            destination: MediaGenresView(
+                                genreId: genre.id,
+                                mode: mode,
+                                navigationTitle: mediaCategory.displayName
+                            )
+                        ) {
                             Text(mediaCategory.displayName)
                         }
+                        
                     }
                 } header: {
                     Text(group.title)

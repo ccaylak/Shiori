@@ -3,9 +3,9 @@ import SwiftUI
 struct StudioDetailsView: View {
     
     let malId: Int
-    let initialStudio: JikanStudioData?
+    let initialStudio: TenraiStudioData?
     
-    @State var studio: JikanStudioData? = nil
+    @State var studio: TenraiStudioData? = nil
     
     @Environment(ToastManager.self)
     private var toastManager
@@ -13,8 +13,8 @@ struct StudioDetailsView: View {
     @Environment(AppSettings.self)
     private var settings
     
-    private let jikanStudioController = JikanStudioController()
-    @State var jikanAnime = JikanMedia(data: [], pagination: nil)
+    private let tenraiStudioController = TenraiStudioController()
+    @State var tenraiAnime = TenraiMedia(data: [], pagination: nil)
     @State var page = 1
     
     @State var isLoading = false
@@ -70,7 +70,7 @@ struct StudioDetailsView: View {
                         columns: Array(repeating: GridItem(.flexible()), count: 3),
                         spacing: 25
                     ) {
-                        ForEach(jikanAnime.data) { anime in
+                        ForEach(tenraiAnime.data) { anime in
                             NavigationLink(destination: DetailsView(media: MediaNode(
                                 id: anime.malId,
                                 title: anime.preferredTitle,
@@ -94,8 +94,8 @@ struct StudioDetailsView: View {
                     }
                     .padding(.horizontal)
                     
-                    if !jikanAnime.data.isEmpty,
-                       let pagination = jikanAnime.pagination,
+                    if !tenraiAnime.data.isEmpty,
+                       let pagination = tenraiAnime.pagination,
                        pagination.hasNextPage,
                        pagination.currentPage < pagination.lastVisiblePage {
                         Button {
@@ -104,9 +104,9 @@ struct StudioDetailsView: View {
                                 isLoading = true
                                 page+=1
                                 do {
-                                    let newJikanAnimeResponse = try await jikanStudioController.fetchAnimesByAnimeStudio(id: malId, page: page, apiService: settings.extendedDataSource)
+                                    let newTenraiAnimeResponse = try await tenraiStudioController.fetchAnimesByAnimeStudio(id: malId, page: page, apiService: .tenrai)
                                     
-                                    jikanAnime.append(newJikanAnimeResponse.data)
+                                    tenraiAnime.append(newTenraiAnimeResponse.data)
                                 }
                                 
                                 isLoading = false
@@ -131,7 +131,7 @@ struct StudioDetailsView: View {
                 }
             }
             .onAppear{
-                guard jikanAnime.data.isEmpty else { return }
+                guard tenraiAnime.data.isEmpty else { return }
                 
                 Task {
                     toastManager.isLoading = true
@@ -140,10 +140,10 @@ struct StudioDetailsView: View {
                     if let initialStudio {
                         studio = initialStudio
                     } else {
-                        studio = try await jikanStudioController.fetchAnimeStudioById(id: malId, apiService: settings.extendedDataSource).data
+                        studio = try await tenraiStudioController.fetchAnimeStudioById(id: malId, apiService: .tenrai).data
                     }
                     
-                    jikanAnime = try await jikanStudioController.fetchAnimesByAnimeStudio(id: malId, page: page, apiService: settings.extendedDataSource)
+                    tenraiAnime = try await tenraiStudioController.fetchAnimesByAnimeStudio(id: malId, page: page, apiService: .tenrai)
                 }
             }
             .navigationTitle(studio?.englishTitle ?? "") // hier

@@ -28,7 +28,7 @@ struct GeneralOverviewView: View {
                 Text(formattedRelease(startDate: startDate, endDate: endDate))
                     .font(.body)
                 
-                StudioInfoView(studios: studios, isExtendedDataEnabled: settings.isExtendedDataEnabled)
+                StudioInfoView(studios: studios)
                 AuthorsView(authors: authors)
             }
             .padding(.bottom, 10)
@@ -181,7 +181,6 @@ struct GeneralOverviewView: View {
 
 private struct StudioInfoView: View {
     let studios: [Studio]
-    let isExtendedDataEnabled: Bool
     
     var body: some View {
         if (!studios.isEmpty) {
@@ -190,13 +189,8 @@ private struct StudioInfoView: View {
                 Text("Animated by")
                     
                 ForEach(studios, id: \.id) {studio in
-                    if isExtendedDataEnabled {
-                        NavigationLink(destination: StudioDetailsView(malId: studio.id, initialStudio: nil)) {
-                            Text(studio.name)
-                                .bold()
-                        }
-                    } else {
-                        Text(studios.map(\.name), format: .list(type: .and))
+                    NavigationLink(destination: StudioDetailsView(malId: studio.id, initialStudio: nil)) {
+                        Text(studio.name)
                             .bold()
                     }
                 }

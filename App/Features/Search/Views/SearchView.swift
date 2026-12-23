@@ -73,40 +73,38 @@ struct SearchView: View {
 
     private var exploreGenres: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            if settings.isExtendedDataEnabled {
-                if resultSettings.seriesType == .manga {
+            if resultSettings.seriesType == .manga {
+                NavigationLink {
+                    GenreListView(mode: .manga)
+                        .trackNavigation(path: "genres")
+                } label: {
+                    Image(systemName: "square.stack")
+                        .foregroundStyle(.tint)
+                }
+            } else {
+                Menu {
                     NavigationLink {
-                        GenreListView(mode: .manga)
+                        GenreListView(mode: .anime)
                             .trackNavigation(path: "genres")
                     } label: {
-                        Image(systemName: "square.stack")
-                            .foregroundStyle(.tint)
+                        Label(
+                            "Explore Anime Genres",
+                            systemImage: "tag"
+                        )
                     }
-                } else {
-                    Menu {
-                        NavigationLink {
-                            GenreListView(mode: .anime)
-                                .trackNavigation(path: "genres")
-                        } label: {
-                            Label(
-                                "Explore Anime Genres",
-                                systemImage: "tag"
-                            )
-                        }
 
-                        NavigationLink {
-                            StudiosView()
-                                .trackNavigation(path: "studios")
-                        } label: {
-                            Label(
-                                "Explore Anime Studios",
-                                systemImage: "film"
-                            )
-                        }
+                    NavigationLink {
+                        StudiosView()
+                            .trackNavigation(path: "studios")
                     } label: {
-                        Image(systemName: "square.stack")
-                            .foregroundStyle(.tint)
+                        Label(
+                            "Explore Anime Studios",
+                            systemImage: "film"
+                        )
                     }
+                } label: {
+                    Image(systemName: "square.stack")
+                        .foregroundStyle(.tint)
                 }
             }
         }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum JikanEndpoints {
+enum TenraiEndpoints {
     private static func url(_ path: String, apiService: APIService) -> URL {
         let urlString = "\(apiService.apiBaseUrl)\(path)"
 
@@ -15,7 +15,7 @@ enum JikanEndpoints {
 
     enum Manga {
         static func search(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/manga",
                 apiService: apiService
             )
@@ -24,31 +24,8 @@ enum JikanEndpoints {
 
     enum Anime {
         static func search(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/anime",
-                apiService: apiService
-            )
-        }
-    }
-
-    enum Profile {
-        static func statistics(username: String, apiService: APIService) -> URL {
-            JikanEndpoints.url(
-                "/users/\(username)/statistics",
-                apiService: apiService
-            )
-        }
-
-        static func favorites(username: String, apiService: APIService) -> URL {
-            JikanEndpoints.url(
-                "/users/\(username)/favorites",
-                apiService: apiService
-            )
-        }
-
-        static func friends(username: String, apiService: APIService) -> URL {
-            JikanEndpoints.url(
-                "/users/\(username)/friends",
                 apiService: apiService
             )
         }
@@ -56,21 +33,21 @@ enum JikanEndpoints {
 
     enum Character {
         static func anime(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/anime/\(id)/characters",
                 apiService: apiService
             )
         }
 
         static func manga(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/manga/\(id)/characters",
                 apiService: apiService
             )
         }
 
         static func full(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/characters/\(id)/full",
                 apiService: apiService
             )
@@ -79,14 +56,14 @@ enum JikanEndpoints {
 
     enum Relations {
         static func anime(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/anime/\(id)/relations",
                 apiService: apiService
             )
         }
 
         static func manga(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/manga/\(id)/relations",
                 apiService: apiService
             )
@@ -95,14 +72,14 @@ enum JikanEndpoints {
 
     enum Pictures {
         static func manga(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/manga/\(id)/pictures",
                 apiService: apiService
             )
         }
 
         static func anime(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/anime/\(id)/pictures",
                 apiService: apiService
             )
@@ -111,7 +88,7 @@ enum JikanEndpoints {
 
     enum Person {
         static func full(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/people/\(id)/full",
                 apiService: apiService
             )
@@ -120,21 +97,21 @@ enum JikanEndpoints {
 
     enum Studio {
         static func details(id: Int, apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/producers/\(id)",
                 apiService: apiService
             )
         }
 
         static func all(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/producers",
                 apiService: apiService
             )
         }
 
         static func anime(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/anime",
                 apiService: apiService
             )
@@ -143,14 +120,14 @@ enum JikanEndpoints {
 
     enum Genres {
         static func anime(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/genres/anime",
                 apiService: apiService
             )
         }
 
         static func manga(apiService: APIService) -> URL {
-            JikanEndpoints.url(
+            TenraiEndpoints.url(
                 "/genres/manga",
                 apiService: apiService
             )
