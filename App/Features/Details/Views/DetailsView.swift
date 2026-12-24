@@ -695,6 +695,7 @@ struct DetailsView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(media.preferredTitle)
+        .navigationSubtitleIfAvailable(media.secondaryTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             if #available(iOS 26.0, *) {
