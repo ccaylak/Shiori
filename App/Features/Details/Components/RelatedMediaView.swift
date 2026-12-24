@@ -40,27 +40,18 @@ struct RelatedMediaView: View {
                     LazyHStack(spacing: 10) {
                         ForEach(sortedMediaItems, id: \.node.id) { relatedMedia in
                             NavigationLink(destination: DetailsView(media: relatedMedia.node)) {
-                                VStack(alignment: .center) {
-                                    Text(relatedMedia.relationTypeFormatted ?? "")
-                                        .frame(maxWidth: CoverSize.large.size.width, alignment: .center)
-                                        .lineLimit(1)
-                                        .truncationMode(.tail)
-                                        .foregroundColor(.accentColor)
-                                    
+                                VStack(alignment: .leading) {
                                     AsyncImageView(imageUrl: relatedMedia.node.mainPicture.largeUrl)
                                         .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
                                         .cornerRadius(12)
                                         .strokedBorder()
                                         .showFullTitleContextMenu(relatedMedia.node.preferredTitle)
-                                        .padding(.bottom, 2)
                                         .overlay(alignment: .topTrailing) {
-
                                             relatedMedia.node.getEntryStatus.libraryIcon
                                                 .padding(7)
                                                 .glassEffectOrMaterial()
                                                 .cornerRadius(12)
                                                 .isVisible(relatedMedia.node.getEntryStatus != .notSet)
-                                            
                                         }
                                     
                                     Text(relatedMedia.node.preferredTitle)
@@ -68,11 +59,15 @@ struct RelatedMediaView: View {
                                         .frame(maxWidth: CoverSize.large.size.width, alignment: .leading)
                                         .lineLimit(1)
                                         .truncationMode(.tail)
+                                    
+                                    Text(relatedMedia.relationTypeFormatted ?? "")
+                                        .frame(maxWidth: CoverSize.large.size.width, alignment: .leading)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .fontWeight(.semibold)
                                 }
-                                .padding(8)
-                                .background(Color(.secondarySystemGroupedBackground))
-                                .cornerRadius(12)
-                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }
