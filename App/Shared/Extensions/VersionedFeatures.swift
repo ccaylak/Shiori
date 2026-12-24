@@ -79,6 +79,28 @@ extension View {
         }
     }
     
+    @ViewBuilder
+    func borderedOrGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            self.buttonStyle(.glass)
+        } else {
+            self.buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    func safeAreaBarIfAvailable<Content: View>(
+        edge: VerticalEdge,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            self.safeAreaBar(edge: edge, content: content)
+        } else {
+            self.safeAreaInset(edge: edge, content: content)
+        }
+    }
+
+    
     //iOS 18
     @ViewBuilder
     func zoomTransitionIfAvailable<ID: Hashable>(id: ID, namespace: Namespace.ID) -> some View {

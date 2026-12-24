@@ -16,6 +16,8 @@ struct SeasonView: View {
     
     @State private var groupedMedia: [MediaType.Anime: [Media]] = [:]
     
+    @State private var hasLoadedSeason = false
+    
     var body: some View {
         @Bindable
         var seasonSettings = seasonSettings
@@ -56,6 +58,49 @@ struct SeasonView: View {
                         }
                     }
                 }
+            }
+            .overlay {
+                if hasLoadedSeason && groupedMedia.isEmpty {
+                    ContentUnavailableView(
+                        "No Anime Available",
+                        systemImage: "calendar",
+                        description: Text("Try selecting a different season or year.")
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        Color(.secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 16)
+                    )
+                    .padding(.horizontal)
+                }
+            }
+            .safeAreaBarIfAvailable(edge: .bottom) {
+                VStack(spacing: 0) {
+                    if !seasonSettings.isCurrentSeason {
+                        Button {
+                            seasonSettings.resetToCurrentSeason()
+                        } label: {
+                            VStack(spacing: 2) {
+                                Image(systemName: Season.current.icon)
+                                    .font(.caption)
+
+                                Text(verbatim: String(String(seasonSettings.currentYear).suffix(2)))
+                                    .font(.headline)
+                            }
+                            .frame(width: 44, height: 44)
+                        }
+                        .borderedOrGlass()
+                        .buttonBorderShape(.circle)
+                        .accessibilityLabel("Current Season")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 16)
+                        .padding(.bottom, 8)
+                        .transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.25), value: seasonSettings.isCurrentSeason)
             }
             .noScrollEdgeEffect()
             .onAppear {
@@ -101,12 +146,16 @@ struct SeasonView: View {
                 }
             }
             .navigationTitle("Anime Season")
+            .navigationSubtitleIfAvailable("\(seasonSettings.selectedSeason.displayName) \(seasonSettings.selectedYear)")
             .toolbarTitleDisplayMode(.inlineLarge)
+            .scrollContentBackground(.hidden)
+            .background(Color(.systemGroupedBackground))
         }
     }
     
     private func fetchSeason() {
         Task {
+            hasLoadedSeason = false
             toastManager.isLoading = true
             defer { toastManager.isLoading = false }
             
@@ -129,7 +178,7 @@ struct SeasonView: View {
                         }
                     }
                 )
-                
+                hasLoadedSeason = true
             } catch {
                 print("Error fetching library: \(error)")
             }

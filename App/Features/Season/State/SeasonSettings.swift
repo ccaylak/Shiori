@@ -28,6 +28,20 @@ final class SeasonSettings {
             )
         }
     }
+    
+    var currentYear: Int {
+        Calendar.current.component(.year, from: .now)
+    }
+
+    var isCurrentSeason: Bool {
+        selectedYear == currentYear &&
+        selectedSeason == .current
+    }
+
+    func resetToCurrentSeason() {
+        selectedYear = currentYear
+        selectedSeason = .current
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
