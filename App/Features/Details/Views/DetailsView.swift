@@ -39,6 +39,16 @@ struct DetailsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 15) {
+                    if #unavailable(iOS 26.0) {
+                       if let secondaryTitle = media.secondaryTitle {
+                           Text(secondaryTitle)
+                               .font(.subheadline)
+                               .foregroundStyle(.secondary)
+                               .frame(maxWidth: .infinity, alignment: .leading)
+                               .padding(.horizontal)
+                       }
+                   }
+                    
                     CoverSummaryView(
                         title: media.preferredTitle,
                         imageUrl: media.mainPicture.largeUrl,
@@ -686,6 +696,19 @@ struct DetailsView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(media.preferredTitle)
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if #available(iOS 26.0, *) {
+                if let secondaryTitle = media.secondaryTitle {
+                    ToolbarItem(placement: .largeSubtitle) {
+                        Text(secondaryTitle)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lineLimit(1)
+                            
+                    }
+                }
+            }
+        }
         .onAppear {
             Task {
                 toastManager.isLoading = true
