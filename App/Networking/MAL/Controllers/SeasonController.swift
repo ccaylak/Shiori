@@ -37,6 +37,11 @@ final class SeasonController {
             (data, response) = try await URLSession.shared.data(for: request)
         }
         
+        if let httpResponse = response as? HTTPURLResponse,
+           httpResponse.statusCode == 404 {
+            return MediaResponse(data: [], paging: nil)
+        }
+        
         return try JSONDecoder.snakeCaseDecoder
             .decode(MediaResponse.self, from: data)
     }
