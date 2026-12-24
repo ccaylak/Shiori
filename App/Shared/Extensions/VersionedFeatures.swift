@@ -4,6 +4,15 @@ extension View {
     
     //iOS 26
     @ViewBuilder
+    func navigationSubtitleIfAvailable(_ subtitle: String?) -> some View {
+        if #available(iOS 26.0, *), let subtitle {
+            self.navigationSubtitle(subtitle)
+        } else {
+            self
+        }
+    }
+    
+    @ViewBuilder
     func noScrollEdgeEffect(for edges: Edge.Set = .all) -> some View {
         if #available(iOS 26.0, *) {
             self.scrollEdgeEffectHidden(for: edges)

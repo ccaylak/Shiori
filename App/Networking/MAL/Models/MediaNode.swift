@@ -98,6 +98,20 @@ extension MediaNode {
         }
     }
     
+    var secondaryTitle: String? {
+        let candidate = preferredTitle == title
+            ? alternativeTitles?.en
+            : title
+
+        guard let candidate,
+              !candidate.isEmpty,
+              candidate != preferredTitle else {
+            return nil
+        }
+
+        return candidate
+    }
+    
     var getMyListStatus: MyListStatus {
         myListStatus ?? MyListStatus()
     }
