@@ -14,9 +14,36 @@ struct SeasonView: View {
     
     @State private var jikanSeason = MediaResponse(data: [], paging: nil)
     
-    @State private var groupedMedia: [MediaType.Anime: [Media]] = [:]
+    @State private var groupedMedia: [SeasonSection: [Media]] = [:]
     
     @State private var hasLoadedSeason = false
+    
+    private enum SeasonSection: Hashable {
+        case format(MediaType.Anime)
+        case hentai
+
+        static var allCases: [Self] {
+            MediaType.Anime.allCases.map { .format($0) } + [.hentai]
+        }
+
+        var displayName: String {
+            switch self {
+            case .format(let animeType):
+                return animeType.displayName
+            case .hentai:
+                return String(localized: "Hentai")
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .format(let animeType):
+                return animeType.icon
+            case .hentai:
+                return "eye.trianglebadge.exclamationmark"
+            }
+        }
+    }
     
     var body: some View {
         @Bindable
@@ -24,9 +51,9 @@ struct SeasonView: View {
         
         NavigationStack {
             Form {
-                ForEach(MediaType.Anime.allCases, id: \.self) { animeType in
-                    if let items = groupedMedia[animeType], !items.isEmpty {
-                        Section(header: Label(animeType.displayName,systemImage: animeType.icon)) {
+                ForEach(SeasonSection.allCases, id: \.self) { section in
+                    if let items = groupedMedia[section], !items.isEmpty {
+                        Section(header: Label(section.displayName, systemImage: section.icon)) {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 LazyHStack(spacing: 10) {
                                     ForEach(items, id: \.node.id) { anime in
@@ -163,19 +190,23 @@ struct SeasonView: View {
                 let season = try await seasonController.fetchSeason(
                     year: seasonSettings.selectedYear,
                     season: seasonSettings.selectedSeason.rawValue,
-                    showNsfwContent: settings.showNsfwContent
+                    showNsfwContent: settings.showNsfwContent && settings.includeNsfwInSeasons
                 )
                 jikanSeason = season
                 
                 groupedMedia = Dictionary(
                     grouping: season.data,
                     by: { media in
+                        if media.node.isHentai {
+                            return .hentai
+                        }
+
                         if let type = media.node.mediaType?.lowercased(),
                            let animeType = MediaType.Anime(rawValue: type) {
-                            return animeType
-                        } else {
-                            return .unknown
+                            return .format(animeType)
                         }
+
+                        return .format(.unknown)
                     }
                 )
                 hasLoadedSeason = true

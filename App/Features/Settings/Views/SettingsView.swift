@@ -45,11 +45,23 @@ struct SettingsView: View {
                     .pickerStyle(.navigationLink)
                 }
                 
-                Section("Content") {
-                    Toggle(isOn: $settings.showNsfwContent) {
+                Section {
+                    Toggle(isOn: $settings.showNsfwContent.animation(.easeInOut(duration: 0.25))) {
                         Label("Show NSFW Content", systemImage: "eye.trianglebadge.exclamationmark")
                     }
-                    .toggleStyle(.switch)
+
+                    if settings.showNsfwContent {
+                        Toggle(isOn: $settings.includeNsfwInSeasons) {
+                            Label("Include in Seasons", systemImage: "star.calendar")
+                        }
+                        .transition(.opacity)
+                    }
+                } header: {
+                    Text("Content")
+                } footer: {
+                    if settings.showNsfwContent {
+                        Text("Hentai titles are grouped separately at the bottom of the season overview.")
+                    }
                 }
                 
                 Section("Notifications") {
@@ -168,6 +180,8 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .noScrollEdgeEffect(for: .top)
     }
 }
 

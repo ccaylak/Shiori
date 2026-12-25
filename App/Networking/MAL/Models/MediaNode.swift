@@ -116,6 +116,10 @@ extension MediaNode {
         myListStatus ?? MyListStatus()
     }
     
+    var isHentai: Bool {
+        rating == "rx"
+    }
+    
     var releaseStartDate: Date? {
         startDate.flatMap {
             try? Date(
