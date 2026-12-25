@@ -7,10 +7,11 @@ echo "Stage: PRE-Xcode Build is activated .... "
 cd $CI_PRIMARY_REPOSITORY_PATH/ci_scripts || exit 1
 
 # Write a JSON File containing all the environment variables and secrets.
-printf '{"MAL_KEY":"%s","ANILIST_KEY":"%s","TELEMETRY_DECK":"%s"}' \
+printf '{"MAL_KEY":"%s","ANILIST_KEY":"%s","TELEMETRY_DECK":"%s","TENRAI_KEY":"%s"}' \
   "$MAL_KEY" \
   "$ANILIST_KEY" \
   "$TELEMETRY_DECK" \
+  "$TENRAI_KEY" \
   > ../secrets.json
 
 echo "Wrote secrets.json file."
