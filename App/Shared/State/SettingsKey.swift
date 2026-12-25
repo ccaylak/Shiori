@@ -3,7 +3,10 @@ import Foundation
 enum SettingsKey: String, CaseIterable, Sendable {
     case appearance
     case accentColor
+    
     case nsfw
+    case seasonsNsfw
+    
     case titleLanguage
     case mangaFormat
     case animeFormat

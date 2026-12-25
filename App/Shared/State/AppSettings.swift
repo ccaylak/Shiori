@@ -17,7 +17,9 @@ final class AppSettings {
     private enum DefaultValue {
             static let appearance: Appearance = .system
             static let accentColor: AccentColor = .red
+            
             static let showNsfwContent = true
+            static let includeNsfwInSeasons = false
 
             static let titleLanguage: TitleLanguage = .english
             static let mangaFormat: MangaFormat = .chapter
@@ -55,6 +57,15 @@ final class AppSettings {
             save(
                 showNsfwContent,
                 for: .nsfw
+            )
+        }
+    }
+    
+    var includeNsfwInSeasons: Bool {
+        didSet {
+            save(
+                showNsfwContent,
+                for: .seasonsNsfw
             )
         }
     }
@@ -161,6 +172,11 @@ final class AppSettings {
             forKey: SettingsKey.nsfw.rawValue,
             default: DefaultValue.showNsfwContent
         )
+        
+        includeNsfwInSeasons = defaults.boolValue(
+            forKey: SettingsKey.seasonsNsfw.rawValue,
+            default: DefaultValue.includeNsfwInSeasons
+        )
 
         titleLanguage = defaults.enumValue(
             forKey: SettingsKey.titleLanguage.rawValue,
@@ -219,6 +235,7 @@ final class AppSettings {
         appearance = DefaultValue.appearance
         accentColor = DefaultValue.accentColor
         showNsfwContent = DefaultValue.showNsfwContent
+        includeNsfwInSeasons = DefaultValue.includeNsfwInSeasons
 
         titleLanguage = DefaultValue.titleLanguage
         mangaFormat = DefaultValue.mangaFormat
@@ -323,6 +340,15 @@ final class AppSettings {
             }
 
             showNsfwContent = value
+            
+        case .seasonsNsfw:
+            guard let value = cloudSync.bool(
+                for: key
+            ) else {
+                return
+            }
+
+            includeNsfwInSeasons = value
 
         case .titleLanguage:
             guard let value: TitleLanguage = cloudEnumValue(
@@ -426,6 +452,12 @@ final class AppSettings {
         case .nsfw:
             cloudSync.set(
                 showNsfwContent,
+                for: key
+            )
+            
+        case .seasonsNsfw:
+            cloudSync.set(
+                includeNsfwInSeasons,
                 for: key
             )
 

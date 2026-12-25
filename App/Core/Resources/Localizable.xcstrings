@@ -1935,6 +1935,16 @@
         }
       }
     },
+    "Hentai titles are grouped separately at the bottom of the season overview." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentai-Titel werden am Ende der Saisonübersicht separat gruppiert."
+          }
+        }
+      }
+    },
     "High" : {
       "comment" : "Priority",
       "localizations" : {
@@ -2007,6 +2017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idols (männlich)"
+          }
+        }
+      }
+    },
+    "Include in Seasons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Saison-Übersicht anzeigen"
           }
         }
       }

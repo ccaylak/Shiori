@@ -11,6 +11,8 @@ enum MALApiFields: String {
     case type = "type"
     case mean = "mean"
     case rank = "rank"
+
+    case rating = "rating"
     case popularity = "popularity"
     case genres = "genres"
     case mediaType = "media_type"
