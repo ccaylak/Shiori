@@ -32,6 +32,10 @@ extension TenraiStudioData {
     }
     
     var englishTitle: String {
-        titles.first?.title ?? "Unknown"
+        titles.first { $0.type == "Default" }?.title ?? "Unknown"
+    }
+
+    var japaneseTitle: String? {
+        titles.first { $0.type == "Japanese" }?.title
     }
 }

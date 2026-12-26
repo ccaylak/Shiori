@@ -4,6 +4,15 @@ extension View {
     
     //iOS 26
     @ViewBuilder
+    func labelIconToTitleSpacingIfAvailable(_ spacing: CGFloat) -> some View {
+        if #available(iOS 26.0, *) {
+            self.labelIconToTitleSpacing(spacing)
+        } else {
+            self
+        }
+    }
+    
+    @ViewBuilder
     func navigationSubtitleIfAvailable(_ subtitle: String?) -> some View {
         if #available(iOS 26.0, *), let subtitle {
             self.navigationSubtitle(subtitle)

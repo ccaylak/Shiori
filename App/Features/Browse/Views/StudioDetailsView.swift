@@ -31,26 +31,19 @@ struct StudioDetailsView: View {
                         
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .top) {
-                                HStack(alignment: .center) {
-                                    Image(systemName: "film.stack")
-                                        .foregroundStyle(.secondary)
-                                        .font(.caption)
-                                    
-                                    Text(verbatim: "\(studio.count) Anime")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                                Label("\(studio.count) Anime", systemImage: "film.stack")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                                     
                                 Spacer()
-                                HStack(alignment: .center) {
-                                    Image(systemName: "heart.fill")
-                                        .foregroundStyle(Color.red)
-                                        .font(.caption)
-                                    
+                                Label {
                                     Text("\(studio.favorites) Favorites")
-                                        .font(.caption)
                                         .foregroundStyle(.secondary)
+                                } icon: {
+                                    Image(systemName: "heart.fill")
+                                        .foregroundStyle(.red)
                                 }
+                                .font(.caption)
                             }
                             Text(studio.aboutText)
                                 .font(.subheadline)
@@ -59,10 +52,12 @@ struct StudioDetailsView: View {
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom)
+                    .padding(.bottom, 3)
                 }
                 VStack(spacing: 5) {
-                    LabelWithChevron("Anime")
+                    Text("Anime")
+                        .font(.title2)
+                        .bold()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
 
@@ -147,7 +142,8 @@ struct StudioDetailsView: View {
                 }
             }
             .navigationTitle(studio?.englishTitle ?? "") // hier
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationSubtitleIfAvailable(studio?.japaneseTitle)
+            .navigationBarTitleDisplayMode(.large)
         }
         .noScrollEdgeEffect()
     }
