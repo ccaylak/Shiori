@@ -1,7 +1,13 @@
 What’s New:
-- Get notified when new episodes of anime you’re watching are about to air.
-- Enjoy a refreshed notification setup with flexible timing options.
-- New Liquid Glass toasts provide smoother and clearer in-app feedback.
-- Improved loading of profile statistics, favorites, and friends.
-- Fixed an issue where newly added entries could show the wrong progress information.
+- Organize your library with optional grouping by status.
+- Discover a redesigned Related Titles section for easier browsing.
+- Enjoy redesigned character, voice actor, and studio detail views with a more consistent layout.
+- Media details now display secondary titles for easier identification.
+- Quickly return to the current anime season with a new shortcut.
+- Customize your season overview with optional NSFW content in a separate section.
+- Enjoy unified sorting menus with more intuitive, context-aware sorting options.
+- Improved library sorting to respect your preferred title language.
+- Fixed an issue when browsing unavailable future seasons.
+- Fixed misaligned manga progress indicators and clipped cover images.
+- Resolved sheet presentation issues on iOS 27.3.
 - Various stability improvements and smaller UI refinements.
