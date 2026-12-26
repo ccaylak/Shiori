@@ -103,34 +103,26 @@ struct StudiosView: View {
             .toolbar {
                 ToolbarItem {
                     Menu {
-                        Picker("Choose a sort option", selection: $resultSettings.animeStudioOption){
+                        Picker("Choose a sort option", selection: $resultSettings.animeStudioOption) {
                             ForEach(StudioSortOption.allCases, id: \.self) { option in
                                 Label(option.displayName, systemImage: option.icon)
                                     .tag(option)
+                            }
+                        }
+
+                        Divider()
+
+                        Picker("Choose a sort order", selection: $resultSettings.animeStudioSort) {
+                            ForEach(resultSettings.animeStudioOption.sortDirections, id: \.self) { direction in
+                                resultSettings.animeStudioOption.directionDisplayName(direction)
+                                    .tag(direction)
                             }
                         }
                     } label: {
                         Image(systemName: resultSettings.animeStudioOption.icon)
                             .foregroundColor(.accentColor)
                     }
-                }
-                
-                if #available(iOS 26.0, *) {
-                    ToolbarSpacer(.fixed)
-                }
-                
-                ToolbarItem {
-                    Menu {
-                        Picker("Choose a sort order", selection: $resultSettings.animeStudioSort){
-                            ForEach(SortDirection.allCases, id: \.self) { direction in
-                                Label(direction.displayName, systemImage: direction.icon)
-                                    .tag(direction)
-                            }
-                        }
-                    }  label: {
-                        Image(systemName: resultSettings.animeStudioSort.icon)
-                            .foregroundColor(.accentColor)
-                    }
+                    .menuActionDismissBehavior(.disabled)
                 }
             }
             .searchable(

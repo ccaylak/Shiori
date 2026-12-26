@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 enum MediaSort: Equatable {
     case anime(AnimeSort)
@@ -46,6 +47,25 @@ enum MediaSort: Equatable {
             case .animeStartDate: return "calendar"
             }
         }
+        
+        var sortDirections: [SortDirection] {
+            apiDirection == .ascending
+                ? [.ascending, .descending]
+                : [.descending, .ascending]
+        }
+
+        func directionDisplayName(_ direction: SortDirection) -> Text {
+            switch self {
+            case .animeTitle:
+                Text(verbatim: direction == .ascending ? "A-Z" : "Z-A")
+
+            case .listScore:
+                direction == .ascending ? Text("Lowest") : Text("Highest")
+
+            case .listUpdatedAt, .animeStartDate:
+                direction == .ascending ? Text("Oldest") : Text("Newest")
+            }
+        }
     }
     
     enum MangaSort: String, CaseIterable {
@@ -89,6 +109,28 @@ enum MediaSort: Equatable {
             case .listUpdatedAt: return "clock.arrow.trianglehead.2.counterclockwise.rotate.90"
             case .mangaTitle: return "textformat.characters"
             case .mangaStartDate: return "calendar"
+            }
+        }
+        
+        var sortDirections: [SortDirection] {
+            apiDirection == .ascending
+                ? [.ascending, .descending]
+                : [.descending, .ascending]
+        }
+
+        func directionDisplayName(_ direction: SortDirection) -> Text {
+            switch self {
+            case .mangaTitle:
+                Text(verbatim: direction == .ascending ? "A-Z" : "Z-A")
+
+            case .listScore:
+                direction == .ascending ? Text("Lowest") : Text("Highest")
+
+            case .listUpdatedAt:
+                direction == .ascending ? Text("Oldest") : Text("Newest")
+                
+            case .mangaStartDate:
+                direction == .ascending ? Text("Newest") : Text("Oldest")
             }
         }
     }
