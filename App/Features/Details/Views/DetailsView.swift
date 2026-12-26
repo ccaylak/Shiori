@@ -697,19 +697,6 @@ struct DetailsView: View {
         .navigationTitle(media.preferredTitle)
         .navigationSubtitleIfAvailable(media.secondaryTitle)
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            if #available(iOS 26.0, *) {
-                if let secondaryTitle = media.secondaryTitle {
-                    ToolbarItem(placement: .largeSubtitle) {
-                        Text(secondaryTitle)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .lineLimit(1)
-                            
-                    }
-                }
-            }
-        }
         .onAppear {
             Task {
                 toastManager.isLoading = true

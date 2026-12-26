@@ -20,27 +20,20 @@ struct CharacterDetailsView: View {
             VStack(spacing: 12) {
                 HStack(alignment: .top, spacing: 8) {
                     AsyncImageView(imageUrl: characterData.images.jpgImage.baseImage)
-                    .frame(width: CoverSize.extraLarge.size.width, height: CoverSize.extraLarge.size.height)
+                    .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
                     .cornerRadius(12)
                     .strokedBorder()
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack(alignment: .top) {
-                            Text(details?.data.nameKanji ?? "")
-                                .fontWeight(.bold)
-                                .foregroundStyle(.secondary)
-                                .font(.caption)
-                            Spacer()
                             
-                            if let favorites = details?.data.favorites, favorites > 0 {
-                                HStack(alignment: .center) {
-                                    Image(systemName: "heart.fill")
-                                        .foregroundStyle(Color.red)
-                                        .font(.caption)
-                                    
-                                    Text("\(favorites) Favorites")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                        if let favorites = details?.data.favorites, favorites > 0 {
+                            HStack(alignment: .center) {
+                                Image(systemName: "heart.fill")
+                                    .foregroundStyle(Color.red)
+                                    .font(.caption)
+                                
+                                Text("\(favorites.formatted(.number.notation(.compactName))) Favorites")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         
@@ -69,7 +62,7 @@ struct CharacterDetailsView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .frame(maxHeight: CoverSize.extraLarge.size.height)
+                .frame(maxHeight: CoverSize.large.size.height)
                 .padding(.horizontal)
                 
                 if let voices = details?.data.voices, !voices.isEmpty {
@@ -93,7 +86,7 @@ struct CharacterDetailsView: View {
                                             
                                             Text(voiceactor.person.preferredName(format: settings.nameFormat))
                                                 .font(.caption)
-                                                .frame(maxWidth: CoverSize.medium.size.width)
+                                                .frame(maxWidth: CoverSize.medium.size.width, alignment: .leading)
                                                 .lineLimit(1)
                                                 .truncationMode(.tail)
                                             
@@ -101,7 +94,7 @@ struct CharacterDetailsView: View {
                                             .font(.caption2)
                                             .fontWeight(.bold)
                                             .foregroundStyle(.secondary)
-                                            .frame(maxWidth: CoverSize.medium.size.width)
+                                            .frame(maxWidth: CoverSize.medium.size.width, alignment: .leading)
                                             .lineLimit(1)
                                             .truncationMode(.tail)
                                         }
@@ -206,7 +199,8 @@ struct CharacterDetailsView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(characterData.preferredName(format: settings.nameFormat))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
+        .navigationSubtitleIfAvailable(details?.data.nameKanji ?? "\u{00A0}")
         .onAppear {
             Task {
                 toastManager.isLoading = true
