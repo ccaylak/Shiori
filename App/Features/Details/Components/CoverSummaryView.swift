@@ -79,7 +79,7 @@ private struct SummaryView: View {
                 .scrollIndicators(.automatic)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -20,9 +20,26 @@ struct TenraiPersonData: Decodable {
     private(set) var voices: [PersonVoice]
 }
 
+extension TenraiPersonData {
+
+    var kanjiName: String? {
+        let parts = [familyName, givenName]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+}
+
 struct PersonVoice: Decodable {
     
     private(set) var role: String
     private(set) var anime: FavoriteEntry
     private(set) var character: FavoriteEntry
+}
+
+extension PersonVoice: Identifiable {
+    var id: String {
+        "\(anime.malId)-\(character.malId)-\(role)"
+    }
 }

@@ -10,8 +10,10 @@ struct CharactersView: View {
     var body: some View {
         
         VStack (alignment: .leading, spacing: 5) {
-            LabelWithChevron("Characters")
-            .padding(.horizontal)
+            Text("Characters")
+                .font(.title2)
+                .bold()
+                .padding(.horizontal)
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 10) {

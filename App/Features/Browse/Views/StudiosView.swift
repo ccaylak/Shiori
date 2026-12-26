@@ -31,21 +31,29 @@ struct StudiosView: View {
                                 .cornerRadius(12)
                                 .strokedBorder()
                             
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text(studio.englishTitle)
                                     .bold()
                                 
                                 Spacer()
                                 
-                                Label("\(studio.favorites) Favorites", systemImage: "heart")
-                                    .font(.caption)
+                                Label {
+                                    Text("\(studio.favorites) Favorites")
+                                } icon: {
+                                    Image(systemName: "heart.fill")
+                                        .foregroundStyle(Color.red)
+                                }
+                                .font(.caption)
+                                .labelIconToTitleSpacingIfAvailable(3)
                                 
                                 Label {
                                     Text(verbatim: "\(studio.count) Anime")
                                 } icon: {
                                     Image(systemName: "film.stack")
+                                        .foregroundStyle(.secondary)
                                 }
                                 .font(.caption)
+                                .labelIconToTitleSpacingIfAvailable(3)
                             }
                         }
                     }

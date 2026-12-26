@@ -33,7 +33,9 @@ struct RelatedMediaView: View {
     var body: some View {
         if !relevantItems.isEmpty {
             VStack(alignment: .leading, spacing: 5) {
-                LabelWithChevron("Related")
+                Text("Related")
+                    .font(.title2)
+                    .bold()
                     .padding(.horizontal)
                 
                 ScrollView(.horizontal, showsIndicators: false) {

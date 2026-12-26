@@ -60,15 +60,18 @@ struct CharacterDetailsView: View {
                             }
                         }
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: CoverSize.large.size.height)
                 .padding(.horizontal)
                 
                 if let voices = details?.data.voices, !voices.isEmpty {
                     VStack(alignment: .leading, spacing: 5) {
-                        LabelWithChevron("Voice Actors")
-                        .padding(.horizontal)
+                        Text("Voice Actors")
+                            .font(.title2)
+                            .bold()
+                            .padding(.horizontal)
+                        
                         ScrollView(.horizontal, showsIndicators: false) {
                             LazyHStack(spacing: 10) {
                                 ForEach(voices, id: \.person.malId) { voiceactor in
@@ -109,8 +112,10 @@ struct CharacterDetailsView: View {
                 
                 if let animeAppearances = details?.data.anime, !animeAppearances.isEmpty {
                     VStack(alignment: .leading, spacing: 5) {
-                        LabelWithChevron("Anime Appearances")
-                        .padding(.horizontal)
+                        Text("Anime Appearances")
+                            .font(.title2)
+                            .bold()
+                            .padding(.horizontal)
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             LazyHStack(spacing: 10) {
@@ -148,8 +153,10 @@ struct CharacterDetailsView: View {
                 
                 if let mangaAppearances = details?.data.manga, !mangaAppearances.isEmpty {
                     VStack(alignment: .leading, spacing: 5) {
-                        LabelWithChevron("Manga Appearances")
-                        .padding(.horizontal)
+                        Text("Manga Appearances")
+                            .font(.title2)
+                            .bold()
+                            .padding(.horizontal)
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             LazyHStack(spacing: 10) {
@@ -200,7 +207,7 @@ struct CharacterDetailsView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(characterData.preferredName(format: settings.nameFormat))
         .navigationBarTitleDisplayMode(.large)
-        .navigationSubtitleIfAvailable(details?.data.nameKanji ?? "\u{00A0}")
+        .navigationSubtitleIfAvailable(details == nil ? "\u{00A0}" : details?.data.nameKanji)
         .onAppear {
             Task {
                 toastManager.isLoading = true

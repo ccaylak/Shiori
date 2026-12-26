@@ -11,7 +11,7 @@ struct OriginView: View {
     
     var body: some View {
         if !relations.isEmpty {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(relations[0].type == "anime" ? "Anime" : "Manga")
                     .font(.title2)
                     .bold()
