@@ -95,6 +95,21 @@ struct LibraryView: View {
             }
         }
 
+        if librarySettings.mediaType == .manga,
+           librarySettings.mangaSortOrder == .mangaStartDate {
+            return data.sorted { lhs, rhs in
+                guard let lhsDate = lhs.node.startDate,
+                      !lhsDate.isEmpty else { return false }
+
+                guard let rhsDate = rhs.node.startDate,
+                      !rhsDate.isEmpty else { return true }
+
+                return librarySettings.sortDirection == .ascending
+                    ? lhsDate > rhsDate
+                    : lhsDate < rhsDate
+            }
+        }
+
         return shouldReverseResultLocally
             ? Array(data.reversed())
             : data
@@ -206,51 +221,58 @@ struct LibraryView: View {
                     .sensoryFeedback(.selection, trigger: librarySettings.mediaType)
                     .buttonStyle(.borderless)
                 }
-                
-                ToolbarItem {
-                    Menu {
-                        Picker("Sort by", selection: $librarySettings.animeSortOrder) {
-                            ForEach(MediaSort.AnimeSort.allCases, id: \.self) { sortOrder in
-                                Label(sortOrder.displayName, systemImage: sortOrder.icon)
-                                    .tag(sortOrder)
-                            }
-                        }
-                        .isVisible(librarySettings.mediaType == .anime)
-                        
-                        Picker("Sort by", selection: $librarySettings.mangaSortOrder) {
-                            ForEach(MediaSort.MangaSort.allCases, id: \.self) { sortOrder in
-                                Label(sortOrder.displayName, systemImage: sortOrder.icon)
-                                    .tag(sortOrder)
-                            }
-                        }
-                        .isVisible(librarySettings.mediaType == .manga)
-                        
-                        Divider()
 
-                        Toggle(isOn: $groupByStatus) {
-                            Label("Group by Status", systemImage: "rectangle.3.group")
-                        }
-                        .disabled(!isAllFilterSelected)
-                        
-                    } label: {
-                        Image(systemName: librarySettings.mediaType == .anime ? librarySettings.animeSortOrder.icon : librarySettings.mangaSortOrder.icon)
-                            .fontWeight(.regular)
-                            .foregroundColor(.accentColor)
-                    }
-                }
                 ToolbarItem {
                     Menu {
-                        Picker("Order", selection: $librarySettings.sortDirection) {
-                            
-                            ForEach(SortDirection.allCases, id: \.self) { sortDirection in
-                                Label(sortDirection.displayName, systemImage: sortDirection.icon).tag(sortDirection)
+                        if librarySettings.mediaType == .anime {
+                            Picker("Sort by", selection: $librarySettings.animeSortOrder) {
+                                ForEach(MediaSort.AnimeSort.allCases, id: \.self) { sortOrder in
+                                    Label(sortOrder.displayName, systemImage: sortOrder.icon)
+                                        .tag(sortOrder)
+                                }
+                            }
+
+                            Divider()
+
+                            Picker("Order", selection: $librarySettings.sortDirection) {
+                                ForEach(librarySettings.animeSortOrder.sortDirections, id: \.self) { direction in
+                                    librarySettings.animeSortOrder.directionDisplayName(direction)
+                                        .tag(direction)
+                                }
+                            }
+                        } else {
+                            Picker("Sort by", selection: $librarySettings.mangaSortOrder) {
+                                ForEach(MediaSort.MangaSort.allCases, id: \.self) { sortOrder in
+                                    Label(sortOrder.displayName, systemImage: sortOrder.icon)
+                                        .tag(sortOrder)
+                                }
+                            }
+
+                            Divider()
+
+                            Picker("Order", selection: $librarySettings.sortDirection) {
+                                ForEach(librarySettings.mangaSortOrder.sortDirections, id: \.self) { direction in
+                                    librarySettings.mangaSortOrder.directionDisplayName(direction)
+                                        .tag(direction)
+                                }
+                            }
+                        }
+
+                        if (isAllFilterSelected) {
+                            Divider()
+
+                            Toggle(isOn: $groupByStatus) {
+                                Label("Group by Status", systemImage: "rectangle.3.group")
                             }
                         }
                     } label: {
-                        Image(systemName: librarySettings.sortDirection.icon)
+                        Image(systemName: librarySettings.mediaType == .anime
+                              ? librarySettings.animeSortOrder.icon
+                              : librarySettings.mangaSortOrder.icon)
                             .fontWeight(.regular)
                             .foregroundColor(.accentColor)
                     }
+                    .menuActionDismissBehavior(.disabled)
                 }
             }
             .navigationTitle("\(librarySettings.mediaType.displayName) Library")

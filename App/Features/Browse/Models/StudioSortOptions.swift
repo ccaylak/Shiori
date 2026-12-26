@@ -1,24 +1,50 @@
 import Foundation
+import SwiftUI
 
 enum StudioSortOption: String, CaseIterable {
     case malId = "mal_id"
-    case count, favorites, established
+    case name, favorites, count
     
     var displayName: String {
         switch self {
         case .malId: String("ID")
-        case .count: String(localized: "Anime")
+        case .name: String("Name")
         case .favorites: String(localized: "Favorites")
-        case .established: String(localized: "Established")
+        case .count: String(localized: "Anime")
         }
     }
     
     var icon: String {
         switch self {
         case .malId: return "barcode"
-        case .count: return "chart.bar"
+        case .name: return "textformat.characters"
         case .favorites: return "heart"
-        case .established: return "calendar"
+        case .count: return "film.stack"
+        }
+    }
+    
+    var sortDirections: [SortDirection] {
+        switch self {
+        case .malId, .name:
+            [.ascending, .descending]
+
+        case .count, .favorites:
+            [.descending, .ascending]
+        }
+    }
+}
+
+extension StudioSortOption {
+    func directionDisplayName(_ direction: SortDirection) -> Text {
+        switch self {
+        case .malId:
+            Text(verbatim: direction == .ascending ? "1-9" : "9-1")
+
+        case .name:
+            Text(verbatim: direction == .ascending ? "A-Z" : "Z-A")
+
+        case .count, .favorites:
+            Text(direction == .ascending ? "Fewest" : "Most")
         }
     }
 }
