@@ -45,10 +45,7 @@ struct StudioDetailsView: View {
                                 }
                                 .font(.caption)
                             }
-                            Text(studio.aboutText)
-                                .font(.subheadline)
-                                .lineLimit(5)
-                                .truncationMode(.tail)
+                            ExpandableText(studio.aboutText, lineLimit: 4)
                         }
                     }
                     .padding(.horizontal)

@@ -3658,16 +3658,6 @@
         }
       }
     },
-    "Show less" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger anzeigen"
-          }
-        }
-      }
-    },
     "Show more" : {
       "localizations" : {
         "de" : {

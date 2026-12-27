@@ -5,7 +5,6 @@ struct CharacterDetailsView: View {
     let characterData: MetaData
     let role: String
     @State private var details: TenraiCharacterFull? = nil
-    @State private var isDescriptionExpanded = false
     
     @Environment(ToastManager.self)
     private var toastManager
@@ -20,49 +19,27 @@ struct CharacterDetailsView: View {
             VStack(spacing: 12) {
                 HStack(alignment: .top, spacing: 8) {
                     AsyncImageView(imageUrl: characterData.images.jpgImage.baseImage)
-                    .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
-                    .cornerRadius(12)
-                    .strokedBorder()
+                        .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
+                        .cornerRadius(12)
+                        .strokedBorder()
+
                     VStack(alignment: .leading, spacing: 10) {
-                            
                         if let favorites = details?.data.favorites, favorites > 0 {
                             HStack(alignment: .center) {
                                 Image(systemName: "heart.fill")
                                     .foregroundStyle(Color.red)
                                     .font(.caption)
-                                
+
                                 Text("\(favorites.formatted(.number.notation(.compactName))) Favorites")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(details?.data.about ?? "")
-                                .font(.subheadline)
-                                .lineLimit(12)
-                                .truncationMode(.tail)
-                            Button(isDescriptionExpanded ? "Show less" : "Show more") {
-                                isDescriptionExpanded.toggle()
-                            }
-                            .font(.caption)
-                            .sheet(isPresented: $isDescriptionExpanded) {
-                                ScrollView {
-                                    VStack(alignment: .leading) {
-                                        Text(details?.data.about ?? "")
-                                            .font(.subheadline)
-                                    }
-                                    .padding()
-                                    .presentationDetents([.large, .medium])
-                                    .presentationBackgroundInteraction(.automatic)
-                                }
-                                .scrollIndicators(.automatic)
-                            }
-                        }
+
+                        ExpandableText(details?.data.about ?? "", lineLimit: 6)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: CoverSize.large.size.height)
                 .padding(.horizontal)
                 
                 if let voices = details?.data.voices, !voices.isEmpty {
