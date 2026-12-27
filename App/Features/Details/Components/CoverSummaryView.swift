@@ -14,7 +14,7 @@ struct CoverSummaryView: View {
     var body: some View {
         HStack (alignment: .top, spacing: 10) {
             CoverView(imageUrl: imageUrl, score: score, type: type, chapters: chapters, volumes: volumes, episodes: episodes)
-            SummaryView(summary: summary, title: title)
+            ExpandableText(summary, lineLimit: 11, title: title)
         }
         .padding(.horizontal)
     }
@@ -41,45 +41,6 @@ private struct CoverView: View {
                 CountBadgeView(chapters: chapters, volumes: volumes,episodes: episodes, type: type)
             }
             .frame(maxWidth: CoverSize.extraLarge.size.width)
-    }
-}
-
-private struct SummaryView: View {
-    let summary: String
-    let title: String
-    
-    @State private var isDescriptionExpanded: Bool = false
-    
-    var body: some View {
-        VStack (alignment: .leading) {
-            Text(summary)
-                .lineLimit(11)
-                .font(.subheadline)
-                .multilineTextAlignment(.leading)
-                .truncationMode(.tail)
-            Button(isDescriptionExpanded ? "Show less" : "Show more") {
-                isDescriptionExpanded.toggle()
-            }
-            .font(.caption)
-            .sheet(isPresented: $isDescriptionExpanded) {
-                ScrollView {
-                    VStack(alignment: .leading) {
-                        Text(title)
-                            .font(.headline)
-                            .padding(.bottom)
-                        Text(summary)
-                            .font(.subheadline)
-                        
-                    }
-                    .padding()
-                    .presentationDetents([.large, .medium])
-                    .presentationBackgroundInteraction(.automatic)
-                    
-                }
-                .scrollIndicators(.automatic)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

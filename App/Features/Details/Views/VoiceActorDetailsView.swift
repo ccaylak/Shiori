@@ -8,7 +8,6 @@ struct VoiceActorDetailsView: View {
     let name: String
     
     @State private var details: TenraiPerson? = nil
-    @State private var isDescriptionExpanded = false
     
     @Environment(ToastManager.self)
     private var toastManager
@@ -26,6 +25,7 @@ struct VoiceActorDetailsView: View {
                         .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
                         .cornerRadius(12)
                         .strokedBorder()
+
                     VStack(alignment: .leading, spacing: 10) {
                         if let favorites = details?.data.favorites, favorites > 0 {
                             Label {
@@ -37,6 +37,7 @@ struct VoiceActorDetailsView: View {
                             }
                             .font(.caption)
                         }
+
                         if let birthDate = details?.data.birthday,
                            !birthDate.isEmpty,
                            let formattedDate = formattedBirthDate(from: birthDate) {
@@ -44,33 +45,11 @@ struct VoiceActorDetailsView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(details?.data.about ?? "")
-                                .font(.subheadline)
-                                .lineLimit(9)
-                                .truncationMode(.tail)
-                            Button(isDescriptionExpanded ? "Show less" : "Show more") {
-                                isDescriptionExpanded.toggle()
-                            }
-                            .font(.caption)
-                            .sheet(isPresented: $isDescriptionExpanded) {
-                                ScrollView {
-                                    VStack(alignment: .leading) {
-                                        Text(details?.data.about ?? "")
-                                            .font(.subheadline)
-                                    }
-                                    .padding()
-                                    .presentationDetents([.large, .medium])
-                                    .presentationBackgroundInteraction(.automatic)
-                                }
-                                .scrollIndicators(.automatic)
-                            }
-                        }
+
+                        ExpandableText(details?.data.about ?? "", lineLimit: 5)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: CoverSize.large.size.height)
                 .padding(.horizontal)
                 
                 VStack(alignment: .leading, spacing: 2) {
