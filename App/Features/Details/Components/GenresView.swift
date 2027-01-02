@@ -20,6 +20,7 @@ struct GenresView: View {
                     ForEach(genres, id: \.self) { genre in
                         Text(MediaCategory(name: genre.name).displayName)
                             .font(.body)
+                            .fontWeight(.medium)
                             .padding(9)
                             .background(Color(.secondarySystemGroupedBackground))
                             .cornerRadius(12)

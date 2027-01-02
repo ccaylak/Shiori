@@ -5,6 +5,7 @@ import SwiftUI
 final class UserController {
     
     private var malService: MALService = .shared
+    let mangaController = MangaController()
     
     func fetchUserProfile() async throws -> User {
         guard var components = URLComponents(
@@ -15,7 +16,7 @@ final class UserController {
         }
         
         components.queryItems = [
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.name, .picture, .gender, .birthday, .location, .joinedAt, .timeZone]))
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.name, .picture, .gender, .birthday, .location, .joinedAt, .timeZone, .animeStatistics]))
         ]
         
         guard let url = components.url else {
@@ -31,9 +32,42 @@ final class UserController {
             (data, response) = try await URLSession.shared.data(for: request)
         }
         
-        return try JSONDecoder
+        var user = try JSONDecoder
             .snakeCaseDecoder
             .decode(User.self, from: data)
+
+        let mangaLibrary = try await mangaController.fetchLibrary(
+            showNsfwContent: true,
+            progressStatus: .all,
+            sortOrder: .mangaTitle
+        )
+
+        let listStatuses = mangaLibrary.data.compactMap(\.listStatus)
+
+        let statuses = listStatuses.compactMap {
+            ProgressStatus.Manga(rawValue: $0.status ?? "")
+        }
+
+        let numChapters = listStatuses.reduce(0) {
+            $0 + ($1.numChaptersRead ?? 0)
+        }
+
+        let numTimesReread = mangaLibrary.data.reduce(0) {
+            $0 + ($1.node.myListStatus?.numTimesReread ?? 0)
+        }
+
+        user.mangaStatistics = Statistics(
+            numItems: mangaLibrary.data.count,
+            numEpisodes: numChapters,
+            numTimesRewatched: numTimesReread,
+            numItemsCompleted: statuses.filter { $0 == .completed }.count,
+            numItemsWatching: statuses.filter { $0 == .reading }.count,
+            numItemsOnHold: statuses.filter { $0 == .onHold }.count,
+            numItemsDropped: statuses.filter { $0 == .dropped }.count,
+            numItemsPlanToWatch: statuses.filter { $0 == .planToRead }.count
+        )
+
+        return user
     }
     
     func fetchNextPage(_ nextPage: String) async throws -> MediaResponse {

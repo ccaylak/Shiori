@@ -93,24 +93,34 @@ private struct CountBadgeView: View {
     }
     
     func formatMediaInfo(type: MediaType, episodes: Int, chapters: Int, volumes: Int) -> String? {
-        
         switch type {
         case .anime(let animeType):
+            guard episodes > 0 else { return nil }
+
             switch animeType {
-            case .movie:
+            case .movie where episodes > 1:
                 return String(localized: "\(episodes) Parts")
+
             case .tv, .ova, .tvSpecial, .special:
                 return String(localized: "\(episodes) Episodes")
+
             default:
                 return nil
             }
-            
+
         case .manga(let mangaType):
             switch mangaType {
-            case .manga where chapters > 1, .lightNovel where chapters > 1, .manhwa where chapters > 1, .manhua where chapters > 1, .doujinshi where chapters > 1:
+            case .manga where chapters > 1,
+                 .lightNovel where chapters > 1,
+                 .manhwa where chapters > 1,
+                 .manhua where chapters > 1,
+                 .doujinshi where chapters > 1:
                 return String(localized: "\(chapters) Chapters")
-            case .manga where chapters == 0 && volumes > 1, .doujinshi where chapters == 0 && volumes > 1:
+
+            case .manga where chapters == 0 && volumes > 1,
+                 .doujinshi where chapters == 0 && volumes > 1:
                 return String(localized: "\(volumes) Volumes")
+
             default:
                 return nil
             }

@@ -19,6 +19,8 @@ struct LibraryMediaView: View {
     let progress: LibraryMediaProgress
     let episodeDurationInMinutes: Int
     let completed: Bool
+    let isRepeating: Bool
+    let repeatCount: Int
     
     var body: some View {
         HStack(spacing: 20) {
@@ -41,23 +43,35 @@ struct LibraryMediaView: View {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                 
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    HStack(spacing: 4) {
-                        let isRated = score > 0
+                HStack(alignment: .center, spacing: 8) {
+                    let isRated = score > 0
 
-                        Image(systemName: isRated ? "star.fill" : "star")
-                            .foregroundColor(isRated ? .yellow : .secondary)
-                            .font(.system(size: 14, weight: .bold))
-
+                    Label {
                         Group {
                             if isRated {
-                                Text(score,format: .number)
+                                Text(score, format: .number)
                             } else {
                                 Text(verbatim: "?")
                             }
                         }
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(isRated ? Color.primary : Color.secondary)
+                    } icon: {
+                        Image(systemName: isRated ? "star.fill" : "star")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(isRated ? Color.yellow : Color.secondary)
+                    }
+                    .labelIconToTitleSpacingIfAvailable(4)
+                    
+                    if isRepeating || repeatCount > 0 {
+                        Divider()
+                            .frame(height: 14)
+
+                        RepeatStatusLabel(
+                            isRepeating: isRepeating,
+                            count: repeatCount,
+                            type: type
+                        )
                     }
                 }
                 .padding(.vertical, 4)
@@ -107,35 +121,7 @@ struct LibraryMediaView: View {
                                     .tint(Color.secondary)
                             }
                         }
-                    }
-//                case .anime(_):
-//                    HStack {
-//                        Label(progress.totalValue > 0
-//                              ? "\(progress.currentValue)/\(progress.totalValue)"
-//                              : "\(progress.currentValue)", systemImage: "tv")
-//                        .font(.caption)
-//                        .foregroundColor(.secondary)
-//                        .fontWeight(.semibold)
-//                        
-//                        if progress.totalValue > 0 {
-//                            Gauge(value: Double(progress.currentValue), in: 0...Double(progress.totalValue)) {
-//                                if (!completed) {
-//                                    Text(leftTime(episodeDurationInMinutes: episodeDurationInMinutes, totalEpisodes: progress.totalValue, watchedEpisodes: progress.currentValue, includeFirstEpisodeInDuration: settings.includeFirstEpisodeInDuration))
-//                                        .font(.caption2)
-//                                        .foregroundStyle(Color.secondary)
-//                                        .bold()
-//                                        .frame(maxWidth: .infinity, alignment: .center)
-//                                        .isVisible(settings.animeFormat == .episodesWithDuration)
-//                                }
-//                            }
-//                                .gaugeStyle(.accessoryLinearCapacity)
-//                        } else {
-//                            Gauge(value: 1, in: 0...1) { }
-//                                .gaugeStyle(.accessoryLinearCapacity)
-//                                .tint(Color.secondary)
-//                        }
-//                    }
-                            
+                    }                            
                 case .manga(_):
                     Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 3) {
                         if settings.mangaFormat == .both || settings.mangaFormat == .volume {

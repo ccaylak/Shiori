@@ -10,6 +10,8 @@ struct User: Decodable {
     private(set) var location: String?
     private(set) var joinedAt: String?
     private(set) var timeZone: String?
+    private(set) var animeStatistics: Statistics?
+    var mangaStatistics: Statistics?
 }
 
 extension User {

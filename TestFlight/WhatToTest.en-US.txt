@@ -1,13 +1,11 @@
-What’s New:
-- Organize your library with optional grouping by status.
-- Discover a redesigned Related Titles section for easier browsing.
-- Enjoy redesigned character, voice actor, and studio detail views with a more consistent layout.
-- Media details now display secondary titles for easier identification.
-- Quickly return to the current anime season with a new shortcut.
-- Customize your season overview with optional NSFW content in a separate section.
-- Enjoy unified sorting menus with more intuitive, context-aware sorting options.
-- Improved library sorting to respect your preferred title language.
-- Fixed an issue when browsing unavailable future seasons.
-- Fixed misaligned manga progress indicators and clipped cover images.
-- Resolved sheet presentation issues on iOS 27.3.
-- Various stability improvements and smaller UI refinements.
+What's New:
+- Fixed a typo: Romanji → Romaji.
+- Removed the glass progress badge from covers of anime with only one episode or an unknown episode count.
+- Added Rewatch and Reread options to the Edit Progress view. These options become available once an anime or manga is marked as Completed and its episode or chapter progress has reached the maximum.
+- Rewatch and reread information is now displayed in both the Details and Library views.
+- Fixed an issue where finish dates were not saved correctly on devices using certain languages.
+- Fixed an issue where the custom number picker only responded to taps directly on the plus or minus symbols instead of the entire button area.
+- Reintroduced anime and manga statistics to the Profile view.
+- Slightly increased the font weight of genre labels in the Details view.
+- Redesigned the Progress and Score sections in the Details view to match the new anime and manga statistics.
+- Replaced the episode picker with a simple Watched toggle for single-episode anime.

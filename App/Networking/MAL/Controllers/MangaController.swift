@@ -13,12 +13,17 @@ final class MangaController {
         volumes: Int,
         comments: String,
         startDate: Date?,
-        finishDate: Date?
+        finishDate: Date?,
+        isRereading: Bool,
+        rereads: Int
     ) async throws {
         let url = MALEndpoints.Manga(id: id).update
         
         let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
+        dateFormatter.timeZone = .current
+        dateFormatter.dateFormat = "yyyy-MM-dd"
         
         let parameters: [String: String] = [
             "status": status,
@@ -27,7 +32,9 @@ final class MangaController {
             "num_volumes_read": "\(volumes)",
             "comments": comments,
             "start_date": startDate.map { dateFormatter.string(from: $0) } ?? "",
-            "finish_date": finishDate.map { dateFormatter.string(from: $0) } ?? ""
+            "finish_date": finishDate.map { dateFormatter.string(from: $0) } ?? "",
+            "is_rereading": String(isRereading),
+            "num_times_reread": "\(rereads)"
         ]
         let formBody = parameters.map { "\($0.key)=\($0.value)" }
                                  .joined(separator: "&")
@@ -178,7 +185,7 @@ final class MangaController {
         }
         
         components.queryItems = [
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.alternativeTitles, .authors, .numChapters, .numVolumes, .mediaType, .startDate, .status, .endDate, .synopsis, .mean, .rank, .popularity, .genres, .mediaType, .recommendations, .relatedManga, .myListStatus, .numScoringUsers, .numListUsers]))
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.alternativeTitles, .authors, .numChapters, .numVolumes, .mediaType, .startDate, .status, .endDate, .synopsis, .mean, .rank, .popularity, .genres, .mediaType, .recommendations, .relatedManga, .myListStatus, .numScoringUsers, .numListUsers]))
         ]
         
         guard let url = components.url else {
@@ -221,7 +228,7 @@ final class MangaController {
         components.queryItems = [
             URLQueryItem(name: "ranking_type", value: rankingType.rawValue),
             URLQueryItem(name: "limit", value: "10"),
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.alternativeTitles, .numChapters, .numVolumes, .mediaType, .startDate, .status, .myListStatus])),
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.alternativeTitles, .numChapters, .numVolumes, .mediaType, .startDate, .status, .myListStatus])),
             URLQueryItem(name: "q", value: searchTerm),
             URLQueryItem(name: "nsfw", value: String(showNsfwContent)),
         ]
@@ -280,8 +287,8 @@ final class MangaController {
         queryItems += [
             URLQueryItem(
                 name: "fields",
-                value: MALApiFields.fieldsHeader(
-                    for: [.alternativeTitles, .startDate, .mediaType, .myListStatus, .numVolumes, .numChapters, .status]
+                value: MALApiFields.fieldsParameter(
+                    for: [.alternativeTitles, .startDate, .mediaType, .myListStatus, .numVolumes, .numChapters, .status, .listStatus]
                 )
             ),
             URLQueryItem(name: "limit", value: "1000"),

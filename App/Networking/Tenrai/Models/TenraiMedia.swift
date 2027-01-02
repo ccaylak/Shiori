@@ -24,10 +24,10 @@ struct TenraiMediaData: Decodable, Identifiable {
 
 extension TenraiMediaData {
     var preferredTitle: String {
-        let value = UserDefaults.standard.string(forKey: "titleLanguage") ?? TitleLanguage.romanji.rawValue
+        let value = UserDefaults.standard.string(forKey: "titleLanguage") ?? TitleLanguage.romaji.rawValue
 
         switch value {
-        case "romanji":
+        case "romaji":
             return titles.first { $0.type == "Default" }?.title
                 ?? titles.first?.title
                 ?? ""
