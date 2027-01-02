@@ -9,31 +9,73 @@ struct StatisticsView: View {
     
     var body: some View {
         VStack(alignment: .center, spacing: 8) {
-            if users != 0 {
-                Text("Based on \(users, format: .number.notation(.compactName).precision(.fractionLength(0...2))) user ratings")
-                    .font(.caption2)
-                    .bold()
-            }
-            
-            HStack(alignment: .center, spacing: 0) {
-                let sections: [AnyView] = [
-                    score != 0.0 ?
-                        AnyView(statSection(icon: "star.fill", label: "Score", value: score.formatted())) : nil,
-                    rank != 0 ?
-                        AnyView(statSection(icon: "number", label: "Rank", value: "\(rank)")) : nil,
-                    AnyView(statSection(icon: "chart.line.uptrend.xyaxis", label: "Popularity", value: "\(popularity)"))
-                ].compactMap { $0 }
+            HStack(alignment: .top, spacing: 0) {
+                if score != 0.0 {
+                    VStack(spacing: 4) {
+                        Image(systemName: "star")
+                            .font(.body)
+                            .foregroundStyle(.yellow)
+                            .frame(height: 24)
 
-                ForEach(sections.indices, id: \.self) { index in
-                    if index != 0 {
-                        Divider()
+                        Text(verbatim: score.formatted())
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .frame(height: 24)
+
+                        Text("Score")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    sections[index]
-                        .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity)
                 }
+
+                if rank != 0 {
+                    VStack(spacing: 4) {
+                        Image(systemName: "number")
+                            .font(.body)
+                            .foregroundStyle(.indigo)
+                            .frame(height: 24)
+
+                        Text(rank, format: .number)
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .frame(height: 24)
+
+                        Text("Rank")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+
+                VStack(spacing: 4) {
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.body)
+                        .foregroundStyle(.blue)
+                        .frame(height: 24)
+
+                    Text(popularity, format: .number)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .frame(height: 24)
+
+                    Text("Popularity")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+
+            if users != 0 {
+                Divider()
+                    .padding(.horizontal, 12)
+
+                Text("Score based on \(users, format: .number.notation(.compactName).precision(.fractionLength(0...2))) user ratings")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
-        .padding([.top, .bottom], 8)
+        .padding(.vertical, 8)
         .background(Color(.secondarySystemGroupedBackground))
         .cornerRadius(12)
         .padding(.horizontal)

@@ -152,6 +152,138 @@ struct LoginView: View {
                                 .foregroundStyle(.secondary)
                             }
                         }
+                        
+                        if let statistics = user?.animeStatistics {
+                            Section {
+                                HStack(spacing: 0) {
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "rectangle.stack.fill")
+                                            .font(.body)
+                                            .foregroundStyle(.indigo)
+
+                                        Text(statistics.numItems, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Total Anime")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "tv")
+                                            .font(.body)
+                                            .foregroundStyle(.blue)
+
+                                        Text(statistics.numEpisodes, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Episodes")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90")
+                                            .font(.body)
+                                            .foregroundStyle(Color.accentColor)
+
+                                        Text(statistics.numTimesRewatched, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Rewatches")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+
+                                ForEach(
+                                    ProgressStatus.Anime.allCases.filter { $0 != .all },
+                                    id: \.self
+                                ) { status in
+                                    LabeledContent {
+                                        Text(statistics.count(for: .anime(status)), format: .number)
+                                            .foregroundStyle(.secondary)
+                                    } label: {
+                                        Label {
+                                            Text(status.displayName)
+                                        } icon: {
+                                            status.libraryIcon
+                                        }
+                                    }
+                                }
+                            } header: {
+                                Label("Anime Statistics", systemImage: "tv")
+                            }
+                        }
+                        
+                        if let statistics = user?.mangaStatistics {
+                            Section {
+                                HStack(spacing: 0) {
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "rectangle.stack.fill")
+                                            .font(.body)
+                                            .foregroundStyle(.indigo)
+
+                                        Text(statistics.numItems, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Total Manga")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "book.pages")
+                                            .font(.body)
+                                            .foregroundStyle(.blue)
+
+                                        Text(statistics.numEpisodes, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Chapters")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+
+                                    VStack(spacing: 4) {
+                                        Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90")
+                                            .font(.body)
+                                            .foregroundStyle(Color.accentColor)
+
+                                        Text(statistics.numTimesRewatched, format: .number)
+                                            .font(.body.weight(.medium))
+
+                                        Text("Rereads")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+
+                                ForEach(
+                                    ProgressStatus.Manga.allCases.filter { $0 != .all },
+                                    id: \.self
+                                ) { status in
+                                    LabeledContent {
+                                        Text(statistics.count(for: .manga(status)), format: .number)
+                                            .foregroundStyle(.secondary)
+                                    } label: {
+                                        Label {
+                                            Text(status.displayName)
+                                        } icon: {
+                                            status.libraryIcon
+                                        }
+                                    }
+                                }
+                            } header: {
+                                Label("Manga Statistics", systemImage: "character.book.closed.ja")
+                            }
+                        }
                     }
                     .onAppear {
                         Task {
@@ -287,12 +419,6 @@ struct LoginView: View {
                 }
             }
         }
-    }
-    
-    struct Statistics {
-        let title: String
-        let icon: AnyView
-        let value: Int
     }
 }
 

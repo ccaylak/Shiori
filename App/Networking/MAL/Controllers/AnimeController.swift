@@ -12,12 +12,17 @@ final class AnimeController {
         episodes: Int,
         comments: String,
         startDate: Date?,
-        finishDate: Date?
+        finishDate: Date?,
+        isRewatching: Bool,
+        rewatches: Int
     ) async throws {
         let url = MALEndpoints.Anime(id: id).update
         
         let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
+        dateFormatter.timeZone = .current
+        dateFormatter.dateFormat = "yyyy-MM-dd"
         
         let parameters: [String: String] = [
             "status": status,
@@ -25,7 +30,9 @@ final class AnimeController {
             "num_watched_episodes": "\(episodes)",
             "comments": comments,
             "start_date": startDate.map { dateFormatter.string(from: $0) } ?? "",
-            "finish_date": finishDate.map { dateFormatter.string(from: $0) } ?? ""
+            "finish_date": finishDate.map { dateFormatter.string(from: $0) } ?? "",
+            "is_rewatching": String(isRewatching),
+            "num_times_rewatched": "\(rewatches)"
         ]
         let formBody = parameters.map { "\($0.key)=\($0.value)" }
             .joined(separator: "&")
@@ -63,7 +70,7 @@ final class AnimeController {
             URLQueryItem(name: "ranking_type", value: rankingType.rawValue),
             URLQueryItem(name: "limit", value: "10"),
             URLQueryItem(name: "nsfw", value: String(showNsfwContent)),
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.alternativeTitles, .numEpisodes, .mediaType, .startSeason, .status, .myListStatus])),
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.alternativeTitles, .numEpisodes, .mediaType, .startSeason, .status, .myListStatus])),
             URLQueryItem(name: "q", value: searchTerm)
         ]
         
@@ -101,7 +108,7 @@ final class AnimeController {
         }
         
         components.queryItems = [
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.alternativeTitles, .numEpisodes, .mediaType, .startDate, .status, .mean, .synopsis, .genres, .recommendations, .endDate, .studios, .relatedAnime, .rank, .popularity, .numScoringUsers, .numListUsers, .averageEpisodeDuration, .myListStatus, .startSeason]))
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.alternativeTitles, .numEpisodes, .mediaType, .startDate, .status, .mean, .synopsis, .genres, .recommendations, .endDate, .studios, .relatedAnime, .rank, .popularity, .numScoringUsers, .numListUsers, .averageEpisodeDuration, .myListStatus, .startSeason]))
         ]
         
         
@@ -262,7 +269,7 @@ final class AnimeController {
         queryItems += [
             URLQueryItem(
                 name: "fields",
-                value: MALApiFields.fieldsHeader(
+                value: MALApiFields.fieldsParameter(
                     for: [.alternativeTitles, .startDate, .mediaType, .myListStatus, .numEpisodes, .status, .startSeason, .averageEpisodeDuration]
                 )
             ),
@@ -287,7 +294,14 @@ final class AnimeController {
         }
         
         try APIRequest.validateResponse(response, api: APIService.mal, endpoint: url.path)
-        
+        if let json = try? JSONSerialization.jsonObject(with: data),
+           let prettyData = try? JSONSerialization.data(
+               withJSONObject: json,
+               options: [.prettyPrinted, .sortedKeys]
+           ),
+           let prettyString = String(data: prettyData, encoding: .utf8) {
+            print(prettyString)
+        }
         do {
             return try JSONDecoder.snakeCaseDecoder
                 .decode(MediaResponse.self, from: data)

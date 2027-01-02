@@ -21,7 +21,7 @@ final class SeasonController {
             URLQueryItem(name: "sort", value: "anime_num_list_users"),
             URLQueryItem(name: "limit", value: "500"),
             URLQueryItem(name: "nsfw", value: String(showNsfwContent)),
-            URLQueryItem(name: "fields", value: MALApiFields.fieldsHeader(for: [.alternativeTitles, .numEpisodes, .mediaType, .status, .myListStatus, .numListUsers, .numScoringUsers, .genres, .rating])),
+            URLQueryItem(name: "fields", value: MALApiFields.fieldsParameter(for: [.alternativeTitles, .numEpisodes, .mediaType, .status, .myListStatus, .numListUsers, .numScoringUsers, .genres, .rating])),
         ]
         
         guard let url = components.url else {

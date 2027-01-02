@@ -9,21 +9,11 @@ struct LibraryView: View {
     @State private var library = MediaResponse(data: [], paging: nil)
     
     @State private var selectedMedia: Media?
-    
-    @State private var libraryEntry = MyListStatus()
-    
-    @State private var showAlert = false
-    @State private var searchTerm = ""
-    
-    @State private var showComments = false
-    
-    @State private var showStartDate = false
-    @State private var showFinishDate = false
-    
-    @State private var startDate: Date?
-    @State private var finishDate: Date?
-    
     @State private var loadingMediaID: Int?
+    @State private var detailMedia: MediaNode?
+    @State private var pendingDetailMedia: MediaNode?
+    
+    @State private var searchTerm = ""
     
     private let mangaController = MangaController()
     private let animeController = AnimeController()
@@ -39,9 +29,6 @@ struct LibraryView: View {
     
     @Environment(LibrarySettings.self)
     private var librarySettings
-    
-    @State private var detailMedia: MediaNode?
-    @State private var pendingDetailMedia: MediaNode?
     
     @Environment(\.modelContext)
     private var modelContext
@@ -278,417 +265,42 @@ struct LibraryView: View {
             .navigationTitle("\(librarySettings.mediaType.displayName) Library")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $selectedMedia, onDismiss: {
-                showComments = false
-                
-                showStartDate = false
-                showFinishDate = false
-                
-                startDate = nil
-                finishDate = nil
-                
+                loadingMediaID = nil
+
                 if let pendingDetailMedia {
                     let mediaToOpen = pendingDetailMedia
                     self.pendingDetailMedia = nil
-                    
+
                     DispatchQueue.main.async {
                         detailMedia = mediaToOpen
                     }
                 }
             }) { media in
-                NavigationStack {
-                    List {
-                        Section {
-                            Button {
-                                pendingDetailMedia = media.node
-                                
-                                selectedMedia = nil
-                            } label: {
-                                HStack(spacing: 16) {
-                                    AsyncImageView(imageUrl: media.node.mainPicture.largeUrl)
-                                        .frame(width: CoverSize.large.size.width, height: CoverSize.large.size.height)
-                                        .cornerRadius(12)
-                                        .overlay(alignment: .topTrailing) {
-                                            Image(systemName: "arrow.up.forward.square.fill")
-                                                .foregroundStyle(Color.primary)
-                                                .padding(6)
-                                                .glassEffectOrMaterial()
-                                        }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            .buttonStyle(.plain)
-                            .listRowBackground(Color.clear)
+                EditProgressView(
+                    media: media.node,
+                    onOpenDetails: {
+                        pendingDetailMedia = media.node
+                        selectedMedia = nil
+                    },
+                    onChanged: {
+                        if media.node.isMangaOrAnime == .manga {
+                            library = try await mangaController.fetchLibrary(
+                                showNsfwContent: settings.showNsfwContent,
+                                progressStatus: librarySettings.mangaProgressStatus,
+                                sortOrder: librarySettings.mangaSortOrder
+                            )
+                        } else {
+                            library = try await animeController.fetchLibrary(
+                                showNsfwContent: settings.showNsfwContent,
+                                progressStatus: librarySettings.animeProgressStatus,
+                                sortOrder: librarySettings.animeSortOrder
+                            )
                         }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                        
-                        Section {
-                            Picker("Progress", selection: $libraryEntry.progressStatus) {
-                                ForEach([ProgressStatus.Manga.completed, .reading, .onHold, .dropped, .planToRead], id: \.self) { mangaSelection in
-                                    Text(mangaSelection.displayName)
-                                        .tag(mangaSelection.rawValue)
-                                }
-                            }
-                            .isVisible(librarySettings.mediaType == .manga)
-                            
-                            Picker("Progress", selection: $libraryEntry.progressStatus) {
-                                ForEach([ProgressStatus.Anime.completed, .watching, .dropped, .onHold, .planToWatch], id: \.self) { animeSelection in
-                                    Text(animeSelection.displayName)
-                                        .tag(animeSelection.rawValue)
-                                }
-                            }
-                            .isVisible(librarySettings.mediaType == .anime)
-                            
-                            Picker("Rating", selection: $libraryEntry.score) {
-                                ForEach(0...10, id: \.self) { rating in
-                                    if let ratingValue = RatingValues(rawValue: rating) {
-                                        Text(ratingValue.displayName).tag(rating)
-                                    }
-                                }
-                            }
-                            
-                            Group {
-                                Picker(selection: $libraryEntry.readChapters, label:
-                                            VStack(alignment: .leading, spacing: 4) {
-                                        Text("Chapter")
-                                        Text(verbatim: "\(libraryEntry.readChapters)/\(media.node.chapters)")
-                                            .foregroundStyle(.secondary)
-                                            .font(.caption)
-                                            .fontWeight(.bold)
-                                    }
-                                    ) {
-                                        ForEach(0...media.node.chapters, id: \.self) { chapter in
-                                            Text(chapter, format: .number).tag(chapter)
-                                        }
-                                    }
-                                    .isVisible(media.node.chapters != 0 && (settings.mangaFormat == .chapter || settings.mangaFormat == .both))
-                                
-                                LabeledContent("Chapter") {
-                                    HStack(spacing: 0) {
-                                        Button {
-                                            libraryEntry.readChapters -= 1
-                                        } label: {
-                                            Image(systemName: "minus")
-                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        }
-                                        .buttonStyle(.plain)
-                                        .disabled(libraryEntry.readChapters == 0)
-
-                                        Divider()
-
-                                        TextField("Chapter", value: $libraryEntry.readChapters, format: .number)
-                                            .keyboardType(.numberPad)
-                                            .multilineTextAlignment(.center)
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                                        Divider()
-
-                                        Button {
-                                            libraryEntry.readChapters += 1
-                                        } label: {
-                                            Image(systemName: "plus")
-                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                    .frame(width: 170, height: 35)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                            .fill(Color(uiColor: .secondarySystemFill))
-                                    )
-                                    .clipShape(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    )
-                                }
-                                .isVisible(
-                                    media.node.chapters == 0 &&
-                                    (settings.mangaFormat == .chapter || settings.mangaFormat == .both)
-                                )
-                                
-                                Picker(selection: $libraryEntry.readVolumes, label:
-                                        VStack(alignment: .leading, spacing: 4) {
-                                    Text("Volume")
-                                    Text(verbatim: "\(libraryEntry.readVolumes)/\(media.node.volumes)")
-                                        .foregroundStyle(.secondary)
-                                        .font(.caption)
-                                        .fontWeight(.bold)
-                                }
-                                ) {
-                                    ForEach(0...media.node.volumes, id: \.self) { volume in
-                                        Text(volume, format: .number).tag(volume)
-                                    }
-                                }
-                                .isVisible(media.node.volumes != 0 && (settings.mangaFormat == .volume || settings.mangaFormat == .both))
-                              
-                                
-                                LabeledContent("Volume") {
-                                    HStack(spacing: 0) {
-                                        Button {
-                                            libraryEntry.readVolumes -= 1
-                                        } label: {
-                                            Image(systemName: "minus")
-                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        }
-                                        .buttonStyle(.plain)
-                                        .disabled(libraryEntry.readVolumes == 0)
-
-                                        Divider()
-
-                                        TextField("Volume", value: $libraryEntry.readVolumes, format: .number)
-                                            .keyboardType(.numberPad)
-                                            .multilineTextAlignment(.center)
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                                        Divider()
-
-                                        Button {
-                                            libraryEntry.readVolumes += 1
-                                        } label: {
-                                            Image(systemName: "plus")
-                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                    .frame(width: 170, height: 35)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                            .fill(Color(uiColor: .secondarySystemFill))
-                                    )
-                                    .clipShape(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    )
-                                }
-                                .isVisible(
-                                    media.node.volumes == 0 &&
-                                    (settings.mangaFormat == .volume || settings.mangaFormat == .both)
-                                )
-                            }
-                            .isVisible(media.node.isMangaOrAnime == .manga)
-                                
-                            Picker(selection: $libraryEntry.watchedEpisodes, label:
-                                    VStack(alignment: .leading, spacing: 4) {
-                                Text("Episode")
-                                Text(verbatim: "\(libraryEntry.watchedEpisodes)/\(media.node.episodes)")
-                                    .foregroundStyle(.secondary)
-                                    .font(.caption)
-                                    .fontWeight(.bold)
-                            }
-                            ) {
-                                ForEach(0...media.node.episodes, id: \.self) { episode in
-                                    Text(episode, format: .number).tag(episode)
-                                }
-                            }
-                            .isVisible(media.node.isMangaOrAnime == .anime && media.node.episodes != 0)
-                        
-                            LabeledContent("Episode") {
-                                HStack(spacing: 0) {
-                                    Button {
-                                        libraryEntry.watchedEpisodes -= 1
-                                    } label: {
-                                        Image(systemName: "minus")
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .disabled(libraryEntry.watchedEpisodes == 0)
-
-                                    Divider()
-
-                                    TextField("Episode", value: $libraryEntry.watchedEpisodes, format: .number)
-                                        .keyboardType(.numberPad)
-                                        .multilineTextAlignment(.center)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .labelsHidden()
-
-                                    Divider()
-
-                                    Button {
-                                        libraryEntry.watchedEpisodes += 1
-                                    } label: {
-                                        Image(systemName: "plus")
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                .frame(width: 170, height: 35)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                        .fill(Color(uiColor: .secondarySystemFill))
-                                )
-                                .clipShape(
-                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                )
-                            }
-                            .isVisible(media.node.episodes == 0 && media.node.isMangaOrAnime == .anime)
-                        }
-                        
-                        Section {
-                            VStack(alignment: .leading, spacing: 8) {
-                                    Text("Priority")
-
-                                    Picker("Priority", selection: $libraryEntry.priority) {
-                                        ForEach(PriorityValues.allCases, id: \.self) { priority in
-                                            Text(priority.displayName)
-                                                .tag(priority.rawValue)
-                                        }
-                                    }
-                                    .pickerStyle(.segmented)
-                                    .labelsHidden()
-                                }
-                        }
-                        .isVisible(settings.advancedMode)
-                        
-                        Section {
-                            Button(action: {
-                                withAnimation {
-                                    showComments.toggle()
-                                    if !showComments {
-                                        if librarySettings.mediaType == .anime {
-                                            libraryEntry.userComments = ""
-                                        } else {
-                                            libraryEntry.userComments = ""
-                                        }
-                                    }
-                                }
-                            }
-                            ){
-                                Label {
-                                    Text(showComments ? "Clear Notes" : "Add Notes")
-                                } icon: {
-                                    Image(systemName: showComments ? "minus.circle.fill" : "plus.circle.fill")
-                                        .symbolRenderingMode(.monochrome)
-                                        .foregroundStyle(showComments ? .red : Color.getByColorString(settings.accentColor.rawValue))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            
-                            if showComments {
-                                if (librarySettings.mediaType == .anime) {
-                                    TextField("Comments", text: $libraryEntry.userComments)
-                                        .transition(.opacity.combined(with: .move(edge: .top)))
-                                } else {
-                                    TextField("Comments", text: $libraryEntry.userComments)
-                                        .transition(.opacity.combined(with: .move(edge: .top)))
-                                }
-                            }
-                        }
-                        .isVisible(settings.advancedMode)
-                        
-                        Section {
-                            Button(action: {
-                                withAnimation {
-                                    showStartDate.toggle()
-                                    if !showStartDate {
-                                        startDate = nil
-                                    }
-                                }
-                            }) {
-                                Label {
-                                    Text(showStartDate ? "Clear Start Date" : "Add Start Date")
-                                } icon: {
-                                    Image(systemName: showStartDate ? "calendar.badge.minus" : "calendar.badge.plus")
-                                        .foregroundStyle(showStartDate ? .red : Color.getByColorString(settings.accentColor.rawValue))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            
-                            if showStartDate {
-                                DatePicker(
-                                    "Start Date",
-                                    selection: Binding(
-                                        get: { startDate ?? Date() },
-                                        set: { startDate = $0 }
-                                    ),
-                                    displayedComponents: .date
-                                ).transition(.opacity.combined(with: .move(edge: .top)))
-                            }
-                            
-                            Button(action: {
-                                withAnimation {
-                                    showFinishDate.toggle()
-                                    if !showFinishDate {
-                                        finishDate = nil
-                                    }
-                                }
-                            }) {
-                                Label {
-                                    Text(showFinishDate ? "Clear Finish Date" : "Add Finish Date")
-                                } icon: {
-                                    Image(systemName: showFinishDate ? "calendar.badge.minus" : "calendar.badge.plus")
-                                        .foregroundStyle(showFinishDate ? .red : Color.getByColorString(settings.accentColor.rawValue))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            
-                            if showFinishDate {
-                                DatePicker(
-                                    "Finish Date",
-                                    selection: Binding(
-                                        get: { finishDate ?? Date() },
-                                        set: { finishDate = $0 }
-                                    ),
-                                    displayedComponents: .date
-                                )
-                                .transition(.opacity.combined(with: .move(edge: .top)))
-                            }
-                        }
-                        .isVisible(settings.advancedMode)
                     }
-                    .scrollContentBackground(.hidden)
-                    .contentMargins(.top, 0)
-                    .padding(.horizontal)
-                    .scrollIndicators(.hidden)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            if #available(iOS 26, *) {
-                                Button(role: .confirm) {
-                                    saveEntry(media.node.id)
-                                }
-                                .tint(Color.getByColorString(settings.accentColor.rawValue))
-                                
-                            } else {
-                                Button("Save") {
-                                    saveEntry(media.node.id)
-                                }
-                                .foregroundStyle(Color.getByColorString(settings.accentColor.rawValue))
-                            }
-                        }
-                        
-                        ToolbarItem(placement: .cancellationAction) {
-                            Group {
-                                if #available(iOS 26, *) {
-                                    Button(role: .destructive) {
-                                        showAlert = true
-                                    }
-                                } else {
-                                    Button(action: {
-                                        showAlert = true
-                                    }) {
-                                        Image(systemName: "trash")
-                                            .symbolRenderingMode(.palette)
-                                            .foregroundColor(.red)
-                                    }
-                                }
-                            }
-                            .alert("Remove entry", isPresented: $showAlert) {
-                                Button("Yes", role: .destructive) {
-                                    deleteEntry(media.node.id)
-                                }
-                                Button("No", role: .cancel) {}
-                            } message: {
-                                Text("Are you sure you want to remove \(media.node.preferredTitle) from your library?")
-                            }
-                        }
-                        
-                    }
-                    .navigationTitle(media.node.preferredTitle)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .onAppear {
-                        loadingMediaID = nil
-                    }
+                )
+                .onAppear {
+                    loadingMediaID = nil
                 }
-                .presentationDragIndicator(.visible)
-                .presentationDetents([settings.advancedMode ? .fraction(0.8) : .medium])
-                .presentationBackgroundInteraction(.disabled)
-                .presentationBackground(.regularMaterial)
             }
             
         }
@@ -922,26 +534,6 @@ struct LibraryView: View {
         .onChange(of: librarySettings.needToLoadData) {
             fetchLibrary()
         }
-        .onChange(of: selectedMedia) {
-            if (selectedMedia != nil) {
-                    
-                guard let media = selectedMedia else { return }
-                libraryEntry = media.node.getMyListStatus
-                 
-                if libraryEntry.userComments != "" {
-                    showComments = true
-                }
-                
-                if libraryEntry.startDateValue != "" {
-                    showStartDate = true
-                    startDate = Date.from(libraryEntry.startDateValue)
-                }
-                if libraryEntry.finishDateValue != "" {
-                    showFinishDate = true
-                    finishDate = Date.from(libraryEntry.finishDateValue)
-                }
-            }
-        }
     }
     
     private func libraryRows(for entries: [Media]) -> some View {
@@ -964,7 +556,13 @@ struct LibraryView: View {
                         secondaryTotal: media.node.volumes
                     ),
                     episodeDurationInMinutes: media.node.averageEpisodeDurationInMinutes,
-                    completed: media.node.getMyListStatus.progressStatus == "completed" ? true : false
+                    completed: media.node.getMyListStatus.progressStatus == "completed",
+                    isRepeating: media.node.isMangaOrAnime == .anime
+                            ? media.node.getMyListStatus.rewatching
+                            : media.node.getMyListStatus.rereading,
+                        repeatCount: media.node.isMangaOrAnime == .anime
+                            ? media.node.getMyListStatus.rewatchTimes
+                            : media.node.getMyListStatus.rereadTimes
                 ).overlay(
                     Group {
                         if loadingMediaID == media.node.id {
@@ -1337,66 +935,6 @@ struct LibraryView: View {
         let refreshInterval: TimeInterval = 6 * 60 * 60
 
         return Date.now.timeIntervalSince(lastRefresh) >= refreshInterval
-    }
-    
-    var saveEntry: (Int) -> Void {
-        return { id in
-            Task {
-                if librarySettings.mediaType == .manga {
-                    
-                    try await mangaController.saveProgress(id: id, status: libraryEntry.progressStatus, score: libraryEntry.score, chapters: libraryEntry.readChapters, volumes: libraryEntry.readVolumes, comments: libraryEntry.userComments, startDate: startDate, finishDate: finishDate)
-                    
-                    toastManager.showUpdatedToast = true
-                    library = try await mangaController.fetchLibrary(
-                        showNsfwContent: settings.showNsfwContent,
-                        progressStatus: librarySettings.mangaProgressStatus,
-                        sortOrder: librarySettings.mangaSortOrder
-                    )
-                } else if librarySettings.mediaType == .anime {
-                    
-                    try await animeController.saveProgress(id: id, status: libraryEntry.progressStatus, score: libraryEntry.score, episodes: libraryEntry.watchedEpisodes, comments: libraryEntry.userComments, startDate: startDate, finishDate: finishDate)
-                    toastManager.showUpdatedToast = true
-                    
-                    library = try await animeController.fetchLibrary(
-                        showNsfwContent: settings.showNsfwContent,
-                        progressStatus: librarySettings.animeProgressStatus,
-                        sortOrder: librarySettings.animeSortOrder
-                    )
-                }
-                loadingMediaID = nil
-                selectedMedia = nil
-                
-            }
-        }
-    }
-    
-    var deleteEntry: (Int) -> Void {
-        return { id in
-            Task {
-                if(librarySettings.mediaType == .manga) {
-                    try await mangaController.deleteEntry(id: id)
-                    toastManager.showRemovedToast = true
-                    library = try await mangaController.fetchLibrary(
-                        showNsfwContent: settings.showNsfwContent,
-                        progressStatus: librarySettings.mangaProgressStatus,
-                        sortOrder: librarySettings.mangaSortOrder
-                    )
-                }
-                if(librarySettings.mediaType == .anime) {
-                    try await animeController.deleteEntry(id: id)
-                    toastManager.showRemovedToast = true
-                    library = try await animeController.fetchLibrary(
-                        showNsfwContent: settings.showNsfwContent,
-                        progressStatus: librarySettings.animeProgressStatus,
-                        sortOrder: librarySettings.animeSortOrder
-                    )
-                }
-                
-                showAlert = false
-                selectedMedia = nil
-                loadingMediaID = nil
-            }
-        }
     }
 }
 

@@ -75,10 +75,10 @@ struct MediaNode: Decodable, Hashable {
 extension MediaNode {
     
     var preferredTitle: String {
-        let value = UserDefaults.standard.string(forKey: "titleLanguage") ?? TitleLanguage.romanji.rawValue
+        let value = UserDefaults.standard.string(forKey: "titleLanguage") ?? TitleLanguage.romaji.rawValue
         
         switch value {
-        case "romanji":
+        case "romaji":
             return title
         case "english":
             if let english = alternativeTitles?.en, !english.isEmpty {

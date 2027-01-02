@@ -24,7 +24,9 @@ struct TitleLanguageSelectionView: View {
                     score: exampleAnime.getMyListStatus.score,
                     progress: LibraryMediaProgress(current: exampleAnime.getMyListStatus.watchedEpisodes, total: exampleAnime.episodes, secondaryCurrent: 0, secondaryTotal: 0),
                     episodeDurationInMinutes: exampleAnime.averageEpisodeDurationInMinutes,
-                    completed: false
+                    completed: false,
+                    isRepeating: false,
+                    repeatCount: 0
                 )
             }
             Section {
